@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Compare the searches · Field Guide{% endblock %}
+{% block content %}
+<div class="wrap lesson comparison">
+  <header class="lesson-heading">
+    <p class="eyebrow"><span class="algo-dot"></span> The route finding series / wrap-up</p>
+    <h1>Compare the searches</h1>
+    <p class="lede">One run can be lucky. Run every search over many seeds, then weigh what each one costs and what it promises.</p>
+  </header>
+
+  <section class="seed-race" aria-labelledby="race-title">
+    <p class="eyebrow">01 / Many runs</p>
+    <h2 id="race-title">The race, thirty times over</h2>
+    <p class="section-lede">Each dot is one run: the shortest tour that search found under the evaluation budget. Every algorithm uses its default settings and the same seeds. The dashed line is the exact optimum, computed by Held–Karp dynamic programming. Start with Ridge and a budget of 2000, then try Harbor.</p>
+    <form id="seeds-form">
+      <label>Map<select name="problem">{% for key, problem in problems.items() %}<option value="{{ key }}"{% if key == "ridge" %} selected{% endif %}>{{ problem.name }}</option>{% endfor %}</select></label>
+      <label>Evaluation budget<input name="budget" type="number" min="40" max="2000" value="2000" required></label>
+      <label>First seed<input name="seed" type="number" min="0" max="4294967200" value="0" required></label>
+      <label>Runs<input name="runs" type="number" min="5" max="60" value="30" required></label>
+      <button type="submit">Run every search</button>
+    </form>
+    <p id="seeds-error" role="alert" hidden></p>
+    <p id="seeds-status" role="status">Running the searches…</p>
+    <div class="chart-wrap">
+      <svg id="seeds-chart" viewBox="0 0 640 230" role="img" aria-label="Best distance for each seed"></svg>
+      <div class="tooltip" id="seeds-tooltip" hidden></div>
+    </div>
+    <p id="seeds-summary" class="figure-readout"></p>
+    <details><summary>Show the numbers as a table</summary><div id="seeds-table"></div></details>
+  </section>
+
+  <section class="tradeoffs" aria-labelledby="tradeoffs-title">
+    <p class="eyebrow">02 / Trade-offs</p>
+    <h2 id="tradeoffs-title">What each search spends and promises</h2>
+    <div class="table-scroll">
+      <table class="tradeoff-table">
+        <thead><tr><th scope="col"><span class="visually-hidden">Question</span></th>
+          {% for item in lessons %}<th scope="col" style="--algo: {{ item.color }}"><i class="algo-dot" aria-hidden="true"></i>{{ item.title }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Evaluations per step</th><td>Every swap: 21 on Harbor, 105 on Ridge</td><td>One random swap</td><td>One generation: population − 1 children</td><td>Every reversal: 21 on Harbor, 105 on Ridge</td></tr>
+          <tr><th scope="row">What it keeps</th><td>One tour</td><td>The current tour and the best so far</td><td>A population, plus the elite tour</td><td>One tour</td></tr>
+          <tr><th scope="row">Settings to tune</th><td>None beyond the budget</td><td>Start temperature, cooling factor</td><td>Population size, mutation rate (tournament size is fixed at 3 here)</td><td>None beyond the budget</td></tr>
+          <tr><th scope="row">Accepts a longer tour?</th><td>Never</td><td>Yes, with chance exp(−Δ/T)</td><td>The mean can rise; the best cannot, thanks to elitism</td><td>Never</td></tr>
+          <tr><th scope="row">Stops when</th><td>No swap improves, or the budget runs out</td><td>The budget runs out</td><td>The budget runs out</td><td>No reversal improves, or the budget runs out</td></tr>
+          <tr><th scope="row">What a stop guarantees</th><td>No single swap helps</td><td>Nothing beyond the best tour seen</td><td>Nothing beyond the best tour seen</td><td>No single reversal helps, so no edges cross</td></tr>
+          <tr><th scope="row">Typical failure</th><td>Stuck early in a poor local optimum</td><td>Cooling too fast traps it; too slow wastes the budget</td><td>The population becomes alike and stops exploring</td><td>Still a local optimum; harder maps can trap it</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">The rows describe the implementations in this guide. Other versions of each algorithm make different choices.</p>
+  </section>
+
+  <section class="next-steps" aria-labelledby="next-title">
+    <p class="eyebrow">03 / Where next</p>
+    <h2 id="next-title">Ideas to explore after this guide</h2>
+    <dl class="code-notes">
+      <dt>Mix a strategy with a better edit</dt>
+      <dd>The strategy (descend, anneal, evolve) and the edit (swap, reverse) are separate choices. Annealing with reversals instead of swaps is a small change to <code>anneal</code> and usually a large gain. Memetic algorithms run a quick local search on every child of a genetic algorithm.</dd>
+      <dt>Restart from a kicked local optimum</dt>
+      <dd>Iterated local search perturbs a local optimum with a move the neighborhood can’t undo in one step, such as a double bridge, then descends again and keeps the better tour.</dd>
+      <dt>Forbid recent moves</dt>
+      <dd>Tabu search always takes the best non-forbidden neighbor, even a worse one, and keeps a short memory of recent moves so it can’t walk straight back into the optimum it just left.</dd>
+      <dt>Larger, smarter neighborhoods</dt>
+      <dd>Or-opt moves a short segment elsewhere in the tour; 3-opt replaces three edges at once; Lin–Kernighan chains moves of varying depth and is the basis of today’s strongest tour heuristics.</dd>
+      <dt>Exact methods</dt>
+      <dd>Held–Karp, used here to compute the optimum for both maps, takes time proportional to n² · 2ⁿ: fine for 16 stops, hopeless for 60. Branch-and-cut solvers such as Concorde prove optimality for far larger instances.</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', path='comparison.js') }}"></script>{% endblock %}

@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}{{ lesson.title }} · Field Guide{% endblock %}
 {% block content %}
+{% set descends = lesson.slug in ("hill-climbing", "two-opt") %}
+{% set edit_name = "reversal" if lesson.slug == "two-opt" else "swap" %}
 <div class="wrap lesson">
   <header class="lesson-heading">
-    <p class="eyebrow"><span></span> The route finding series / {{ lesson.number }}</p>
+    <p class="eyebrow"><span class="algo-dot"></span> The route finding series / {{ lesson.number }}</p>
     <h1>{{ lesson.title }}</h1>
     <p class="lede">{{ lesson.subtitle }}. {{ lesson.summary }}</p>
     <a class="lesson-jump" href="#lab">Jump to the route lab ↓</a>
@@ -14,6 +16,7 @@
       <h2 id="theory-title">How it works</h2>
       {% for passage in lesson.theory %}
       <div class="concept"><h3>{{ passage.heading }}</h3><p>{{ passage.text }}</p></div>
+      {% if passage.figure %}{% include "figures/" ~ passage.figure ~ ".html" %}{% endif %}
       {% endfor %}
     </section>
     <section class="worked-example" aria-labelledby="example-title">
@@ -22,15 +25,17 @@
       <p>Harbor deliveries · Seed 17 · Default settings</p>
       <ol>
         {% for passage in lesson.example %}
-        <li class="concept"><h3>{{ passage.heading }}</h3><p>{{ passage.text }}</p></li>
+        <li class="concept"><h3>{{ passage.heading }}</h3><p>{{ passage.text }}</p>
+          {% if passage.frame is not none %}<button type="button" class="show-frame" data-frame="{{ passage.frame }}">Show this in the lab ↓</button>{% endif %}
+        </li>
         {% endfor %}
       </ol>
-      <a class="lesson-jump" href="#lab">Follow these steps in the lab ↓</a>
+      <p class="example-note">Each button resets the lab to these settings if you have changed them.</p>
     </section>
   </div>
   <section class="code-section" aria-labelledby="code-title">
-    <div><p class="eyebrow">03 / The method</p><h2 id="code-title">From idea to code</h2><p>The Python below is pulled from the same solver that powers this lab.</p></div>
-    <div><pre class="pseudocode"><code>{{ lesson.pseudocode }}</code></pre>
+    <div><p class="eyebrow">03 / The method</p><h2 id="code-title">From idea to code</h2><p>The Python below is pulled from the same solver that powers this lab. While the lab plays, the pseudocode line behind each frame is highlighted.</p></div>
+    <div><pre class="pseudocode"><code>{% for line in lesson.pseudocode.split("\n") %}<span class="pseudo-line" data-line="{{ loop.index0 }}">{{ line }}</span>{% endfor %}</code></pre>
       <h3 class="code-notes-heading">What to look for in Python</h3>
       <dl class="code-notes">
         {% for passage in lesson.code_notes %}
@@ -38,12 +43,12 @@
         <dd>{{ passage.text }}</dd>
         {% endfor %}
       </dl>
-      <details><summary>Read the Python implementation</summary><pre><code>{{ source }}</code></pre></details>
+      <details><summary>Read the Python implementation</summary><pre class="python"><code>{{ source }}</code></pre></details>
     </div>
   </section>
-  <section id="lab" aria-labelledby="lab-title">
+  <section id="lab" aria-labelledby="lab-title" tabindex="-1">
     <header class="lab-heading"><div><p class="eyebrow">04 / The experiment</p><h2 id="lab-title">Route lab</h2></div><p>Distances are in map units. Each evaluation scores one candidate tour.</p></header>
-    <form id="lab-form" data-algorithm="{{ lesson.slug }}">
+    <form id="lab-form" data-algorithm="{{ lesson.slug }}" data-events="{{ lesson.pseudocode_events | tojson | forceescape }}">
       <label>Map<select name="problem">{% for key, problem in problems.items() %}<option value="{{ key }}">{{ problem.name }}</option>{% endfor %}</select></label>
       <label>Random seed<input name="seed" type="number" min="0" max="4294967295" value="17" required></label>
       <label>Evaluation budget<input name="budget" type="number" min="40" max="2000" value="240" required></label>
@@ -54,7 +59,11 @@
       <label>Population size<input name="population" type="number" min="2" max="40" value="12" required></label>
       <label>Mutation rate<input name="mutation" type="number" min="0" max="1" step="0.01" value="0.25" required></label>
       {% endif %}
-      <div class="run-actions"><button type="submit">Run search</button><button id="compare" class="secondary" type="button">Compare all three</button></div>
+      <div class="run-actions">
+        <button type="submit">Run search</button>
+        <button id="compare" class="secondary" type="button">Compare all four</button>
+        <button id="run-seeds" class="secondary" type="button">Run 30 seeds</button>
+      </div>
     </form>
     <noscript><p>Enable JavaScript to run and replay the Python searches in this lab.</p></noscript>
     <p id="lab-error" role="alert" hidden></p>
@@ -64,13 +73,26 @@
         <figure class="route-panel">
           <figcaption><strong>Tour map</strong><label class="check"><input id="show-best" type="checkbox"> Show best tour</label></figcaption>
           <svg id="route" viewBox="0 0 100 100" role="img" aria-label="Tour map"></svg>
+          <p class="map-key" aria-hidden="true"><span><i class="key-new"></i>new edge</span><span><i class="key-removed"></i>removed edge</span>{% if lesson.slug != "genetic-algorithms" %}<span><i class="key-ring"></i>stops in the {{ edit_name if descends else "proposed swap" }}</span>{% endif %}</p>
           <p id="tour-order" class="caption"></p>
         </figure>
         <figure class="chart-panel">
-          <figcaption><strong>Best distance so far</strong></figcaption>
-          <svg id="chart" viewBox="0 0 400 220" role="img" aria-label="Best distance by objective evaluations"></svg>
+          <figcaption><strong id="chart-title">Tour length</strong><span id="chart-hint" class="caption">Hover to inspect · click to jump</span></figcaption>
+          <div class="chart-wrap">
+            <svg id="chart" viewBox="0 0 480 250" role="img" aria-label="Tour length by evaluation"></svg>
+            <div class="tooltip" id="chart-tooltip" hidden></div>
+          </div>
           <div id="legend" class="legend"></div>
-          <p id="comparison-note" class="caption" hidden>All runs use the same map, seed, and evaluation budget. Other algorithms use their default settings; a search can stop early.</p>
+          {% if lesson.slug == "simulated-annealing" %}
+          <p class="strip-title">Temperature</p>
+          <svg id="temperature" class="strip" viewBox="0 0 480 64" role="img" aria-label="Temperature by evaluation"></svg>
+          {% endif %}
+          {% if lesson.slug != "genetic-algorithms" %}
+          <p class="strip-title">Events</p>
+          <svg id="event-strip" class="strip" viewBox="0 0 480 28" role="img" aria-label="Event at each frame"></svg>
+          <p class="event-key" id="event-key"></p>
+          {% endif %}
+          <p id="comparison-note" class="caption" hidden>All runs use the same map, seed, and evaluation budget. Other algorithms use their default settings. A dashed line means the search stopped early: no neighbor improved its tour.</p>
         </figure>
       </div>
       <dl class="metrics">
@@ -79,7 +101,7 @@
         <div><dt>Best distance</dt><dd id="best-distance"></dd></div>
         <div><dt>Gap to optimum</dt><dd id="gap"></dd></div>
       </dl>
-      <p id="event"></p>
+      <p id="event"><i class="event-dot"></i><span id="event-text"></span></p>
       <div class="playback" aria-label="Replay controls">
         <button type="button" id="play">Play</button>
         <button type="button" id="previous" class="secondary" aria-label="Previous frame">←</button>
@@ -87,14 +109,50 @@
         <button type="button" id="end" class="secondary">End</button>
         <label>Frame <input type="range" min="0" max="0" value="0" id="frame"></label>
         <output id="frame-number" for="frame"></output>
+        <label class="speed">Speed<select id="speed"><option value="180">0.5×</option><option value="90" selected>1×</option><option value="45">2×</option><option value="15">6×</option></select></label>
       </div>
+      <p class="caption keys">Keys: ← → step · space plays or pauses · Home / End jump. They work when the lab is on screen and no field has focus.</p>
+      <div class="inspect">
+        <figure class="trace-panel">
+          <figcaption><strong>Where the search is</strong></figcaption>
+          <ol class="pseudo-trace">{% for line in lesson.pseudocode.split("\n") %}<li class="pseudo-line" data-line="{{ loop.index0 }}">{{ line }}</li>{% endfor %}</ol>
+        </figure>
+        {% if descends %}
+        <figure class="neighborhood-panel">
+          <figcaption><strong>Neighborhood grid</strong><span class="caption">Change in length for every {{ edit_name }} in the sweep</span></figcaption>
+          <div class="chart-wrap">
+            <svg id="neighborhood" viewBox="0 0 260 260" role="img" aria-label="Neighborhood grid"></svg>
+            <div class="tooltip" id="grid-tooltip" hidden></div>
+          </div>
+          <p class="grid-key" aria-hidden="true"><span><i style="background: var(--shorter)"></i>shorter</span><span><i style="background: var(--neutral)"></i>no change</span><span><i style="background: var(--longer)"></i>longer</span><span><i class="key-chosen"></i>move taken</span></p>
+          <p id="neighborhood-note" class="caption"></p>
+        </figure>
+        {% endif %}
+      </div>
+      <section id="multiples" class="multiples" hidden aria-labelledby="multiples-title">
+        <h3 id="multiples-title" class="panel-title">Final best tour from each search</h3>
+        <div id="multiples-grid" class="multiples-grid"></div>
+      </section>
+      <section id="seeds-panel" class="seeds-panel" hidden aria-labelledby="seeds-title">
+        <h3 id="seeds-title" class="panel-title">Thirty seeds, one dot each</h3>
+        <p class="caption">Same map and budget, seeds from the one in the form upward. {{ lesson.title }} uses your settings; the others use their defaults. A dot on the dashed line found the exact optimum.</p>
+        <div class="chart-wrap">
+          <svg id="seeds-chart" viewBox="0 0 640 230" role="img" aria-label="Best distance for each seed"></svg>
+          <div class="tooltip" id="seeds-tooltip" hidden></div>
+        </div>
+        <p id="seeds-summary"></p>
+        <details><summary>Show the numbers as a table</summary><div id="seeds-table"></div></details>
+      </section>
     </div>
   </section>
   <section class="exercise"><p class="eyebrow">05 / Your turn</p><div><h2>Predict, run, explain.</h2><p>{{ lesson.exercise }}</p></div></section>
   <div class="continue">
     {% if following %}<a class="button" href="{{ url_for('lesson_page', slug=following.slug) }}">Next: {{ following.title }} ↗</a>
-    {% else %}<a class="button" href="{{ url_for('home') }}">Back to the field guide ↗</a>{% endif %}
+    {% else %}<a class="button" href="{{ url_for('comparison_page') }}">Wrap up: compare all four ↗</a>{% endif %}
   </div>
 </div>
+{% endblock %}
+{% block scripts %}
 <script type="module" src="{{ url_for('static', path='lab.js') }}"></script>
+{% if lesson.slug == "simulated-annealing" %}<script type="module" src="{{ url_for('static', path='figures.js') }}"></script>{% endif %}
 {% endblock %}

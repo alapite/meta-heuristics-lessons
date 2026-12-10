@@ -14,8 +14,8 @@
           <path d="M-20 121Q75 15 171 41T331 48Q410 18 460 35M-20 140Q77 32 167 55T333 62Q409 32 460 49M-20 157Q76 51 163 69T335 76Q411 46 460 63M-20 175Q76 70 158 84T335 92Q413 61 460 78"/>
           <path d="M-20 286Q103 220 188 274T345 269Q409 234 460 257M-20 302Q105 234 184 287T345 284Q409 250 460 273M-20 318Q105 252 184 302T345 300Q409 266 460 289"/>
         </g>
-        <path class="alternate" d="M65 96L314 214 348 118 176 247 103 196 220 146 142 60 257 64Z"/>
-        <path class="cover-route" d="M65 96L142 60 257 64 348 118 314 214 176 247 103 196 220 146Z"/>
+        <path class="alternate" pathLength="1" d="M65 96L314 214 348 118 176 247 103 196 220 146 142 60 257 64Z"/>
+        <path class="cover-route" pathLength="1" d="M65 96L142 60 257 64 348 118 314 214 176 247 103 196 220 146Z"/>
         <g class="cover-stops">
           <circle cx="65" cy="96" r="7"/><circle cx="142" cy="60" r="7"/><circle cx="257" cy="64" r="7"/>
           <circle cx="348" cy="118" r="7"/><circle cx="314" cy="214" r="7"/><circle cx="176" cy="247" r="7"/>
@@ -23,7 +23,7 @@
         </g>
         <g class="map-type"><text x="35" y="119">DEPOT</text><text x="324" y="269">N ↑</text></g>
       </svg>
-      <figcaption><span>FIG. 01 / HARBOR DELIVERIES</span><span>8 STOPS · MANY TOURS</span></figcaption>
+      <figcaption><span>FIG. 01 / HARBOR DELIVERIES</span><span>8 STOPS · 2,520 DISTINCT TOURS</span></figcaption>
     </figure>
   </section>
   <section class="intro-band" aria-labelledby="why">
@@ -32,16 +32,32 @@
       <p>Visit each stop once and return to the depot by the shortest route you can find. Checking every possible tour quickly gets expensive. A metaheuristic guides the search toward good solutions with a limited budget, without promising the optimum.</p></div>
   </section>
   <section class="chapters" aria-labelledby="chapters">
-    <p class="eyebrow">The curriculum / 03 lessons</p>
-    <h2 id="chapters">Three ways to explore</h2>
+    <p class="eyebrow">The curriculum / {{ "%02d" | format(lessons | length) }} lessons</p>
+    <h2 id="chapters">Four ways to explore</h2>
+    {% set signatures = {
+      "hill-climbing": ("M4 8 H30 V20 H56 V20 H96", None, "Two sweeps, then stuck"),
+      "simulated-annealing": ("M4 10 H28 V16 H40 V20 H52 V24 H64 V27 H80 V30 H96", "M4 10 L10 4 L16 12 L22 6 L28 16 L34 9 L40 20 L46 15 L52 24 L58 21 L64 27 L70 26 L80 30 L96 30", "Current length wanders, best keeps falling"),
+      "genetic-algorithms": ("M4 12 H20 V14 H36 V18 H52 V22 H68 V24 H96", "M4 4 L20 10 L36 14 L52 19 L68 22 L84 23 L96 24", "Population mean falls toward the best"),
+      "two-opt": ("M4 6 H26 V26 H48 V30 H96", None, "Big early cuts, then stuck lower"),
+    } %}
     <div class="chapter-grid">
       {% for item in lessons %}
-      <a class="chapter" href="{{ url_for('lesson_page', slug=item.slug) }}">
-        <span class="chapter-index"><span>LESSON {{ item.number }}</span><span aria-hidden="true">↗</span></span>
+      {% set best, second, describe = signatures[item.slug] %}
+      <a class="chapter" href="{{ url_for('lesson_page', slug=item.slug) }}" style="--algo: {{ item.color }}">
+        <span class="chapter-index"><span><i class="algo-dot" aria-hidden="true"></i>LESSON {{ item.number }}</span><span aria-hidden="true">↗</span></span>
         <h3>{{ item.title }}</h3><p>{{ item.summary }}</p>
+        <svg class="signature" viewBox="0 0 100 34" preserveAspectRatio="none" role="img" aria-label="Typical run: {{ describe }}">
+          {% if second %}<path class="signature-second" d="{{ second }}"/>{% endif %}
+          <path class="signature-best" d="{{ best }}"/>
+        </svg>
+        <span class="signature-caption">{{ describe }}</span>
       </a>
       {% endfor %}
     </div>
+    <a class="compare-card" href="{{ url_for('comparison_page') }}">
+      <span class="chapter-index"><span>WRAP-UP</span><span aria-hidden="true">↗</span></span>
+      <span><strong>Compare all four</strong> over many seeds, then read the trade-offs side by side.</span>
+    </a>
   </section>
 </div>
 {% endblock %}

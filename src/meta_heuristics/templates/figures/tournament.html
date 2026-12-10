@@ -1,0 +1,14 @@
+<figure class="concept-figure">
+  <div class="tournament" role="img" aria-label="Three tours drawn from the population; the shortest, 318.4, becomes a parent">
+    <div class="pool" aria-hidden="true">
+      {% for length in [352.1, 391.6, 318.4, 344.0, 377.9, 402.3, 365.2, 339.8, 410.5, 357.7, 384.1, 329.6] %}
+      <span class="chip{% if length in [352.1, 318.4, 377.9] %} drawn{% endif %}">{{ "%.1f" | format(length) }}</span>
+      {% endfor %}
+    </div>
+    <div class="tournament-arrow" aria-hidden="true">draw 3 →</div>
+    <div class="contenders" aria-hidden="true">
+      <span class="chip">352.1</span><span class="chip winner">318.4 <small>parent</small></span><span class="chip">377.9</span>
+    </div>
+  </div>
+  <figcaption>FIG. C / Illustrative lengths. Three draws from a population of 12; the shortest of the three wins. The overall best, 318.4 here, only wins when it is drawn, and 329.6 could win a draw that skips it.</figcaption>
+</figure>

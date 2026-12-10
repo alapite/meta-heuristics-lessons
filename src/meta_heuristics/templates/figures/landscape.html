@@ -1,0 +1,21 @@
+<figure class="concept-figure">
+  <svg viewBox="0 0 520 250" role="img" aria-labelledby="landscape-title landscape-desc">
+    <title id="landscape-title">A local optimum next to a deeper global optimum</title>
+    <desc id="landscape-desc">A curve of tour length with two valleys. A ball rests in the shallower left valley, where every neighboring step goes up. The deeper valley to the right is the global optimum.</desc>
+    <line class="fig-axis" x1="40" y1="20" x2="40" y2="216"/>
+    <line class="fig-axis" x1="40" y1="216" x2="500" y2="216"/>
+    <text class="fig-label" x="46" y="26">tour length</text>
+    <text class="fig-label" x="500" y="236" text-anchor="end">tours, placed next to their neighbors</text>
+    <path class="fig-curve" d="M48 40 C 90 40, 110 128, 150 128 S 200 70, 238 70 S 300 176, 352 176 S 430 60, 496 46"/>
+    <path class="fig-step" d="M126 112 L 147 126"/><path class="fig-step" d="M174 112 L 153 126"/>
+    <circle class="fig-ball" cx="150" cy="120" r="8"/>
+    <circle class="fig-target" cx="352" cy="168" r="8"/>
+    <text class="fig-note" x="150" y="152" text-anchor="middle">local optimum</text>
+    <text class="fig-note fig-muted" x="150" y="168" text-anchor="middle">every neighbor is longer</text>
+    <text class="fig-note" x="352" y="203" text-anchor="middle">global optimum</text>
+    <path class="fig-arrow" d="M170 100 Q 238 30 330 150" marker-end="url(#landscape-head)"/>
+    <text class="fig-note fig-muted" x="246" y="44" text-anchor="middle">reaching it means going uphill first</text>
+    <defs><marker id="landscape-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="fig-head"/></marker></defs>
+  </svg>
+  <figcaption>FIG. A / A one-dimensional sketch. Real tour landscapes have far more directions to move in, but the trap works the same way.</figcaption>
+</figure>

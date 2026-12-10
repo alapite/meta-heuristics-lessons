@@ -2,19 +2,62 @@
 
 from dataclasses import dataclass
 from itertools import combinations, islice
-from math import dist, exp, fsum, isfinite
+from math import dist, exp, fsum, inf, isfinite
 from random import Random
-from typing import Sequence
+from typing import Callable, Sequence
 
 type Point = tuple[float, float]
 type Route = tuple[int, ...]
+type Edit = Callable[[Route, int, int], Route]
 
 
 @dataclass(frozen=True)
 class Problem:
     name: str
     points: tuple[Point, ...]
-    optimum: float | None = None
+    optimum: float
+
+
+@dataclass(frozen=True)
+class Frame:
+    evaluations: int
+    route: Route
+    distance: float
+    best_route: Route
+    best_distance: float
+    event: str
+    temperature: float | None = None
+    population_mean: float | None = None
+    # The two stops named by the edit that produced or was proposed for this frame.
+    move: tuple[int, int] | None = None
+    # Proposed distance minus current distance, for a single proposal.
+    delta: float | None = None
+    # Every scored edit in a sweep, as (first stop, second stop, change in distance).
+    neighborhood: tuple[tuple[int, int, float], ...] | None = None
+
+
+def route_distance(points: Sequence[Point], route: Route) -> float:
+    """Measure a tour, including the edge from its last stop back to its first."""
+    return fsum(dist(points[route[i - 1]], points[stop]) for i, stop in enumerate(route))
+
+
+def exact_optimum(points: Sequence[Point]) -> float:
+    """Return the shortest tour length by dynamic programming over subsets (Held-Karp)."""
+    n = len(points)
+    if n < 3:
+        raise ValueError("Use at least three stops.")
+    gap = [[dist(a, b) for b in points] for a in points]
+    # best[(visited, last)] is the shortest path from the depot through `visited`, ending at `last`.
+    best = {(1 << stop, stop): gap[0][stop] for stop in range(1, n)}
+    for _ in range(n - 2):
+        extended: dict[tuple[int, int], float] = {}
+        for (visited, last), length in best.items():
+            for stop in range(1, n):
+                if not visited & (1 << stop):
+                    key = (visited | (1 << stop), stop)
+                    extended[key] = min(extended.get(key, inf), length + gap[last][stop])
+        best = extended
+    return min(length + gap[last][0] for (_, last), length in best.items())
 
 
 PROBLEMS = {
@@ -28,25 +71,9 @@ PROBLEMS = {
         ((12, 19), (17, 37), (26, 20), (34, 29), (20, 58), (31, 67), (24, 83),
          (48, 71), (58, 82), (62, 56), (74, 62), (86, 73), (77, 40), (88, 25),
          (69, 18), (56, 32)),
+        optimum=300.5437440867546,
     ),
 }
-
-
-@dataclass(frozen=True)
-class Frame:
-    evaluations: int
-    route: Route
-    distance: float
-    best_route: Route
-    best_distance: float
-    event: str
-    temperature: float | None = None
-    population_mean: float | None = None
-
-
-def route_distance(points: Sequence[Point], route: Route) -> float:
-    """Measure a tour, including the edge from its last stop back to its first."""
-    return fsum(dist(points[route[i - 1]], points[stop]) for i, stop in enumerate(route))
 
 
 def _validate(points: Sequence[Point], budget: int) -> None:
@@ -60,8 +87,12 @@ def _swap(route: Route, first: int, second: int) -> Route:
     return tuple(edited)
 
 
-def hill_climb(points: Sequence[Point], *, seed: int = 17, budget: int = 240) -> list[Frame]:
-    """Choose the best improving swap, holding the first stop fixed."""
+def _reverse(route: Route, first: int, second: int) -> Route:
+    return (*route[:first], *reversed(route[first:second + 1]), *route[second + 1:])
+
+
+def _descend(points: Sequence[Point], edit: Edit, seed: int, budget: int) -> list[Frame]:
+    """Apply the best improving edit until none improves, holding the first stop fixed."""
     _validate(points, budget)
     rng = Random(seed)
     route = (0, *rng.sample(range(1, len(points)), len(points) - 1))
@@ -69,14 +100,17 @@ def hill_climb(points: Sequence[Point], *, seed: int = 17, budget: int = 240) ->
     evaluations = 1
     trace = [Frame(evaluations, route, distance, route, distance, "start")]
     while evaluations < budget:
-        next_route, next_distance = route, distance
+        next_route, next_distance, move = route, distance, None
+        scored = []
         neighbors = combinations(range(1, len(points)), 2)
         for first, second in islice(neighbors, budget - evaluations):
-            candidate = _swap(route, first, second)
+            candidate = edit(route, first, second)
             score = route_distance(points, candidate)
             evaluations += 1
+            scored.append((route[first], route[second], score - distance))
             if score < next_distance:
                 next_route, next_distance = candidate, score
+                move = route[first], route[second]
 
         if next_distance < distance:
             event = "improved"
@@ -85,10 +119,21 @@ def hill_climb(points: Sequence[Point], *, seed: int = 17, budget: int = 240) ->
         else:
             event = "plateau"
         route, distance = next_route, next_distance
-        trace.append(Frame(evaluations, route, distance, route, distance, event))
+        trace.append(Frame(evaluations, route, distance, route, distance, event,
+                           move=move, neighborhood=tuple(scored)))
         if event != "improved":
             break
     return trace
+
+
+def hill_climb(points: Sequence[Point], *, seed: int = 17, budget: int = 240) -> list[Frame]:
+    """Choose the best improving swap of two stops."""
+    return _descend(points, _swap, seed, budget)
+
+
+def two_opt(points: Sequence[Point], *, seed: int = 17, budget: int = 240) -> list[Frame]:
+    """Choose the best improving reversal of a run of consecutive stops."""
+    return _descend(points, _reverse, seed, budget)
 
 
 def anneal(
@@ -106,7 +151,9 @@ def anneal(
     best_route, best_distance = route, distance
     trace = [Frame(1, route, distance, best_route, best_distance, "start", temperature)]
     for evaluations in range(2, budget + 1):
-        candidate = _swap(route, *rng.sample(positions, 2))
+        first, second = rng.sample(positions, 2)
+        move = route[first], route[second]
+        candidate = _swap(route, first, second)
         score = route_distance(points, candidate)
         delta = score - distance
         if delta <= 0 or (temperature > 0 and rng.random() < exp(-delta / temperature)):
@@ -117,7 +164,8 @@ def anneal(
                 event = "improved"
         else:
             event = "rejected"
-        trace.append(Frame(evaluations, route, distance, best_route, best_distance, event, temperature))
+        trace.append(Frame(evaluations, route, distance, best_route, best_distance, event,
+                           temperature, move=move, delta=delta))
         temperature *= cooling
     return trace
 
