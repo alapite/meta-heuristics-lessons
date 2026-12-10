@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Field Guide to Metaheuristics{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead wrap">
+    <a class="brand" href="{{ url_for('home') }}"><span aria-hidden="true">✳</span> Field Guide</a>
+    <nav aria-label="Lessons">
+      {% for item in lessons %}
+      <a href="{{ url_for('lesson_page', slug=item.slug) }}"{% if lesson and lesson.slug == item.slug %} aria-current="page"{% endif %}><span>{{ item.number }}.</span> {{ item.title }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main id="main">{% block content %}{% endblock %}</main>
+  <footer class="wrap footer"><span>FIELD GUIDE / METAHEURISTICS</span><span>Read the idea. Run the search.</span></footer>
+</body>
+</html>

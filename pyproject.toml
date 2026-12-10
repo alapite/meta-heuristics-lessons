@@ -1,0 +1,20 @@
+[project]
+name = "meta-heuristics"
+version = "0.1.0"
+description = "An interactive field guide to metaheuristic search"
+readme = "README.md"
+authors = [
+    { name = "Abiola Lapite", email = "3832184+alapite@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = ["fastapi>=0.115", "jinja2>=3.1", "uvicorn>=0.32"]
+
+[dependency-groups]
+dev = ["httpx>=0.28"]
+
+[project.scripts]
+meta-heuristics = "meta_heuristics:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"

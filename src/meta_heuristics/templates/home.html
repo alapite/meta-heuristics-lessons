@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow"><span></span> A practical guide to search</p>
+      <h1>Good routes.<br><em>Better questions.</em></h1>
+      <p class="lede">Learn metaheuristics by solving a route one move at a time. Read the theory, step through a real Python run, and see what changes when you try a different approach.</p>
+      <a class="button" href="{{ url_for('lesson_page', slug=lessons[0].slug) }}">Start with hill climbing <span aria-hidden="true">↗</span></a>
+    </div>
+    <figure class="cover-map">
+      <svg viewBox="0 0 440 310" aria-hidden="true">
+        <g class="contours" fill="none">
+          <path d="M-20 121Q75 15 171 41T331 48Q410 18 460 35M-20 140Q77 32 167 55T333 62Q409 32 460 49M-20 157Q76 51 163 69T335 76Q411 46 460 63M-20 175Q76 70 158 84T335 92Q413 61 460 78"/>
+          <path d="M-20 286Q103 220 188 274T345 269Q409 234 460 257M-20 302Q105 234 184 287T345 284Q409 250 460 273M-20 318Q105 252 184 302T345 300Q409 266 460 289"/>
+        </g>
+        <path class="alternate" d="M65 96L314 214 348 118 176 247 103 196 220 146 142 60 257 64Z"/>
+        <path class="cover-route" d="M65 96L142 60 257 64 348 118 314 214 176 247 103 196 220 146Z"/>
+        <g class="cover-stops">
+          <circle cx="65" cy="96" r="7"/><circle cx="142" cy="60" r="7"/><circle cx="257" cy="64" r="7"/>
+          <circle cx="348" cy="118" r="7"/><circle cx="314" cy="214" r="7"/><circle cx="176" cy="247" r="7"/>
+          <circle cx="103" cy="196" r="7"/><circle cx="220" cy="146" r="7"/>
+        </g>
+        <g class="map-type"><text x="35" y="119">DEPOT</text><text x="324" y="269">N ↑</text></g>
+      </svg>
+      <figcaption><span>FIG. 01 / HARBOR DELIVERIES</span><span>8 STOPS · MANY TOURS</span></figcaption>
+    </figure>
+  </section>
+  <section class="intro-band" aria-labelledby="why">
+    <p class="eyebrow">The problem</p>
+    <div><h2 id="why">One map, many possible tours.</h2>
+      <p>Visit each stop once and return to the depot by the shortest route you can find. Checking every possible tour quickly gets expensive. A metaheuristic guides the search toward good solutions with a limited budget, without promising the optimum.</p></div>
+  </section>
+  <section class="chapters" aria-labelledby="chapters">
+    <p class="eyebrow">The curriculum / 03 lessons</p>
+    <h2 id="chapters">Three ways to explore</h2>
+    <div class="chapter-grid">
+      {% for item in lessons %}
+      <a class="chapter" href="{{ url_for('lesson_page', slug=item.slug) }}">
+        <span class="chapter-index"><span>LESSON {{ item.number }}</span><span aria-hidden="true">↗</span></span>
+        <h3>{{ item.title }}</h3><p>{{ item.summary }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
