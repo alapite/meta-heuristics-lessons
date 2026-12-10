@@ -1,0 +1,9 @@
+{% import "figures/_macros.html" as m with context %}
+{% set first, best = fig.orderings %}
+<figure class="concept-figure">
+  <div class="fig-pair">
+    <div class="fig-panel">{{ m.tour_map(first) }}{{ m.order_strip(first.route) }}<p class="fig-value"><strong>{{ "%.2f" | format(first.distance) }}</strong> the seed-17 starting tour</p></div>
+    <div class="fig-panel">{{ m.tour_map(best) }}{{ m.order_strip(best.route) }}<p class="fig-value"><strong>{{ "%.2f" | format(best.distance) }}</strong> the shortest tour of all</p></div>
+  </div>
+  <figcaption>FIG. A / Two of the 5,040 orderings of Harbor’s seven delivery stops. Each ordering is one point in the search space, and its length is the objective. The chips list the stops in visiting order, with D as the depot at both ends.</figcaption>
+</figure>

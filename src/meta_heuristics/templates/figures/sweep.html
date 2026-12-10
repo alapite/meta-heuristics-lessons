@@ -1,0 +1,24 @@
+{% import "figures/_macros.html" as m with context %}
+{% set s = fig.sweep %}
+{% set top, bottom, left, width = 18, 176, 58, 450 %}
+{% set scale = (bottom - top) / (s.high - s.low) %}
+{% set zero = top + s.high * scale %}
+{% set step = width / (s.deltas | length) %}
+<figure class="concept-figure">
+  <svg viewBox="0 0 520 214" role="img" aria-label="The change in length for all 21 swaps from the starting tour, sorted. Two are negative; the most negative, swap 3 and 7 at −6.41, is taken.">
+    {% for value in [80, 40, 0] %}{% set y = zero - value * scale %}
+    <line class="chart-grid" x1="{{ left }}" x2="{{ left + width }}" y1="{{ y }}" y2="{{ y }}"/>
+    <text class="axis-text" x="{{ left - 6 }}" y="{{ y + 4 }}" text-anchor="end">{{ '+' if value else '' }}{{ value }}</text>
+    {% endfor %}
+    {% for a, b, delta in s.deltas %}
+    {% set x = left + loop.index0 * step + 2 %}
+    {% set taken = (a, b) == s.taken %}
+    <rect class="sweep-bar {{ 'shorter' if delta < 0 else 'longer' }}{{ ' taken' if taken else '' }}" x="{{ x }}" width="{{ step - 4 }}"
+      y="{{ zero }}" height="{{ [delta | abs * scale, 1.5] | max }}" transform="{{ '' if delta < 0 else 'translate(0 ' ~ (-(delta * scale)) ~ ')' }}"/>
+    {% endfor %}
+    <text class="axis-text strong" x="{{ left + step * 2 + 6 }}" y="{{ zero + 16 }}">← taken: swap {{ s.taken[0] }} ↔ {{ s.taken[1] }}, {{ m.signed(s.deltas[0][2]) }}</text>
+    <text class="axis-text" x="{{ left + width }}" y="{{ bottom + 30 }}" text-anchor="end">21 swaps, shortest first</text>
+    <text class="axis-text" x="{{ left }}" y="10">Change in tour length</text>
+  </svg>
+  <figcaption>FIG. C / The first sweep from the starting tour: every swap is scored against the same tour before any move is made. {{ s.shorter }} of 21 are shorter. The rule takes only the shortest, then builds a fresh set of 21 around the new tour.</figcaption>
+</figure>

@@ -1,0 +1,11 @@
+{% import "figures/_macros.html" as m with context %}
+{% set before, after = fig.neighbor %}
+<figure class="concept-figure">
+  <div class="fig-pair">
+    <div class="fig-panel">{{ m.tour_map(before) }}{{ m.order_strip(before.route, cut=after.removed, mark=(4, 2)) }}<p class="fig-value"><strong>{{ "%.2f" | format(before.distance) }}</strong> current tour</p></div>
+    <div class="fig-arrow-label" aria-hidden="true"><span>swap</span><span>4 ↔ 2</span><span>→</span></div>
+    <div class="fig-panel">{{ m.tour_map(after) }}{{ m.order_strip(after.route, fresh=after.added, mark=(4, 2)) }}<p class="fig-value"><strong>{{ "%.2f" | format(after.distance) }}</strong> one neighbor ({{ m.change(after.distance, before.distance) }})</p></div>
+  </div>
+  <p class="fig-key" aria-hidden="true"><span><i class="key-new"></i>new edge</span><span><i class="key-removed"></i>removed edge</span><span><i class="key-ring"></i>swapped stops</span></p>
+  <figcaption>FIG. B / Swapping stops 4 and 2 in the starting tour gives one of its 21 neighbors. The two stops are neither close on the map nor next to each other in the order, yet the new tour is one edit away. This neighbor happens to be much longer.</figcaption>
+</figure>

@@ -1,0 +1,14 @@
+{% import "figures/_macros.html" as m with context %}
+{% set swap, reversal = fig.edges_changed %}
+{% set start = fig.start %}
+<figure class="concept-figure">
+  <div class="fig-strips">
+    <p class="fig-subtitle">Swap 4 ↔ 2: <strong>{{ swap.removed | length }} edges replaced</strong></p>
+    {{ m.order_strip(start.route, cut=swap.removed, mark=(4, 2)) }}
+    {{ m.order_strip(swap.route, fresh=swap.added, mark=(4, 2)) }}
+    <p class="fig-subtitle">Reverse 4 … 2: <strong>{{ reversal.removed | length }} edges replaced</strong></p>
+    {{ m.order_strip(start.route, cut=reversal.removed, bracket=(2, 5)) }}
+    {{ m.order_strip(reversal.route, fresh=reversal.added, bracket=(2, 5)) }}
+  </div>
+  <figcaption>FIG. D / The same two stops, two edits, starting from the same tour. In each pair the top strip shows cut edges as red gaps and the bottom strip shows new edges as heavy links. A swap disturbs both stops’ neighbors; a reversal only reconnects the ends of the run.</figcaption>
+</figure>

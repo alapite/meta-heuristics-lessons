@@ -1,0 +1,10 @@
+{% import "figures/_macros.html" as m with context %}
+{% set p = fig.population %}
+<figure class="concept-figure">
+  <div class="fig-grid">
+    {% for t in p.tours | sort(attribute="distance") %}
+    <div class="fig-cell{% if loop.first %} best{% endif %}">{{ m.tour_map(t, labels=False) }}<span>{{ "%.2f" | format(t.distance) }}</span></div>
+    {% endfor %}
+  </div>
+  <figcaption>FIG. A / The 12 shuffled tours that start the worked-example run, shortest first. They differ a lot: from {{ "%.2f" | format(p.best) }} to {{ "%.2f" | format((p.tours | map(attribute="distance") | max)) }}, with a mean of {{ "%.2f" | format(p.mean) }}. Each carries different stretches of stop order that crossover can recombine.</figcaption>
+</figure>

@@ -1,0 +1,19 @@
+{% set left, right = 96, 500 %}
+<figure class="concept-figure">
+  <svg viewBox="0 0 520 {{ 34 + 44 * (fig.budget_split | length) }}" role="img" aria-label="How 240 evaluations divide into generations for populations of 6, 12 and 24.">
+    {% for value in [0, 60, 120, 180, 240] %}{% set x = left + (right - left) * value / 240 %}
+    <text class="axis-text" x="{{ x }}" y="{{ 18 + 44 * (fig.budget_split | length) }}" text-anchor="middle">{{ value }}</text>
+    {% endfor %}
+    {% for row in fig.budget_split %}{% set y = 8 + 44 * loop.index0 %}{% set b = row.boundaries %}
+    <text class="row-label" x="0" y="{{ y + 15 }}">size {{ row.size }}</text>
+    {% set previous = namespace(end=0) %}
+    {% for end in b %}
+    {% set x0 = left + (right - left) * previous.end / 240 %}{% set x1 = left + (right - left) * end / 240 %}
+    <rect class="budget-seg{{ ' first' if loop.first else '' }}{{ ' partial' if loop.last and not loop.first and (end - previous.end) < row.size - 1 else '' }}" x="{{ x0 + 0.5 }}" y="{{ y }}" width="{{ [x1 - x0 - 1, 0.5] | max }}" height="20"/>
+    {% set previous.end = end %}
+    {% endfor %}
+    <text class="axis-text" x="{{ left }}" y="{{ y + 34 }}">{{ b[0] }} to start, then {{ b | length - 1 }} generations of up to {{ row.size - 1 }} children</text>
+    {% endfor %}
+  </svg>
+  <figcaption>FIG. E / The same 240 evaluations under three population sizes, from real runs of the worked example. Each block is one generation; the dark first block is the shuffled starting population, and a pale last block is a generation cut short by the budget.</figcaption>
+</figure>

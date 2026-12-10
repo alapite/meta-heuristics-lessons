@@ -1,0 +1,13 @@
+{% import "figures/_macros.html" as m with context %}
+{% set start, after = fig.start, fig.reversal %}
+<figure class="concept-figure">
+  <div class="fig-strips">
+    <p class="fig-subtitle">Before</p>{{ m.order_strip(start.route, cut=after.removed, bracket=(2, 5)) }}
+    <p class="fig-subtitle">After reversing 4 … 2</p>{{ m.order_strip(after.route, fresh=after.added, bracket=(2, 5)) }}
+  </div>
+  <div class="fig-pair narrow">
+    <div class="fig-panel">{{ m.tour_map(after) }}</div>
+    <p class="fig-key vertical" aria-hidden="true"><span><i class="key-new"></i>new edges 5–2 and 4–1</span><span><i class="key-removed"></i>removed edges 5–4 and 2–1</span><span><i class="key-ring"></i>ends of the reversed run</span></p>
+  </div>
+  <figcaption>FIG. B / The bracketed run is written backwards; nothing else moves. In the strips, a red gap is an edge that is cut and a heavy link is an edge that is new. Only the two edges at the ends of the run change.</figcaption>
+</figure>

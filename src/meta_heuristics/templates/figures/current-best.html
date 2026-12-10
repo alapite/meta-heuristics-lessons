@@ -1,0 +1,20 @@
+{% import "figures/_macros.html" as m with context %}
+{% set c = fig.current_best %}
+{% set left, top, right, bottom = c.box %}
+<figure class="concept-figure">
+  <svg viewBox="0 0 520 214" role="img" aria-label="Current and best distance through the worked-example annealing run: current ends at {{ '%.2f' | format(c.final_current) }}, best at {{ '%.2f' | format(c.final_best) }}.">
+    {% for value in [260, 300, 350, 400, 450] %}{% if c.low <= value <= c.high %}{% set y = bottom - (bottom - top) * (value - c.low) / (c.high - c.low) %}
+    <line class="chart-grid" x1="{{ left }}" x2="{{ right }}" y1="{{ y }}" y2="{{ y }}"/>
+    <text class="axis-text" x="{{ left - 6 }}" y="{{ y + 4 }}" text-anchor="end">{{ value }}</text>
+    {% endif %}{% endfor %}
+    {% for value in [0, 60, 120, 180, 240] %}
+    <text class="axis-text" x="{{ left + (right - left) * value / c.budget }}" y="{{ bottom + 16 }}" text-anchor="middle">{{ value }}</text>
+    {% endfor %}
+    <text class="axis-text" x="{{ right }}" y="{{ bottom + 34 }}" text-anchor="end">Evaluations</text>
+    <polyline class="fig-series thin" points="{{ c.current }}"/>
+    <polyline class="fig-series" points="{{ c.best }}"/>
+    <text class="axis-text strong" x="{{ right }}" y="{{ bottom - (bottom - top) * (c.final_current - c.low) / (c.high - c.low) - 8 }}" text-anchor="end">current tour {{ "%.2f" | format(c.final_current) }}</text>
+    <text class="axis-text strong" x="{{ right }}" y="{{ bottom - 6 }}" text-anchor="end">best tour {{ "%.2f" | format(c.final_best) }}</text>
+  </svg>
+  <figcaption>FIG. D / The worked-example run. The thin line is the current tour, which rises and falls, up to {{ "%.2f" | format(c.peak) }}. The thick line is the best tour seen so far, which can only stay level or fall. At the end they are {{ m.gap(c.final_current, c.final_best) }} apart.</figcaption>
+</figure>

@@ -1,0 +1,24 @@
+{% set c = fig.cooling %}
+{% set left, top, right, bottom = c.box %}
+{% set dashes = {0.95: "2 4", 0.98: "8 4", 0.995: ""} %}
+<figure class="concept-figure">
+  <svg viewBox="0 0 520 214" role="img" aria-label="Chance of accepting a +{{ c.step }} step at each evaluation, from T = {{ c.start }}, for cooling factors 0.95, 0.98 and 0.995.">
+    {% for value in [0, 0.5, 1] %}{% set y = bottom - (bottom - top) * value %}
+    <line class="{{ 'optimum-line' if value == 0.5 else 'chart-grid' }}" x1="{{ left }}" x2="{{ right }}" y1="{{ y }}" y2="{{ y }}"/>
+    <text class="axis-text" x="{{ left - 6 }}" y="{{ y + 4 }}" text-anchor="end">{{ (value * 100) | int }}%</text>
+    {% endfor %}
+    {% for value in [0, 60, 120, 180, 240] %}
+    <text class="axis-text" x="{{ left + (right - left) * value / 240 }}" y="{{ bottom + 16 }}" text-anchor="middle">{{ value }}</text>
+    {% endfor %}
+    <text class="axis-text" x="{{ right }}" y="{{ bottom + 34 }}" text-anchor="end">Evaluations</text>
+    {% for curve in c.curves %}
+    <polyline class="fig-series" points="{{ curve.points }}" stroke-dasharray="{{ dashes[curve.factor] }}"/>
+    {% if curve.half is not none %}{% set x = left + (right - left) * curve.half / 240 %}
+    <circle class="guide-dot" cx="{{ x }}" cy="{{ bottom - (bottom - top) * 0.5 }}" r="3.5"/>
+    <text class="axis-text strong" x="{{ x + 6 }}" y="{{ bottom - (bottom - top) * 0.5 - 7 - (loop.index0 * 0) }}">×{{ curve.factor }}</text>
+    {% endif %}
+    {% endfor %}
+  </svg>
+  {% set a, b, z = c.curves %}
+  <figcaption>FIG. C / The chance of accepting the same +{{ c.step }} step at each evaluation, starting from T = {{ c.start }}. It falls below one half after {{ a.half }} evaluations with a cooling factor of {{ a.factor }}, after {{ b.half }} with {{ b.factor }}, and after {{ z.half }} with {{ z.factor }}. Dots mark each crossing.</figcaption>
+</figure>

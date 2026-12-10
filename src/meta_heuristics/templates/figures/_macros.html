@@ -1,0 +1,48 @@
+{# Drawing helpers shared by the lesson figures. Tours come from figures.py. #}
+
+{% macro tour_map(t, label=None, labels=True) -%}
+<svg class="fig-map" viewBox="4 3 92 92" role="img" aria-label="{{ label or ('Tour ' ~ order_text(t.route) ~ ', length ' ~ '%.2f' | format(t.distance)) }}">
+  {%- for a, b in t.removed %}
+  <line class="removed-edge" x1="{{ fig.points[a][0] }}" y1="{{ fig.points[a][1] }}" x2="{{ fig.points[b][0] }}" y2="{{ fig.points[b][1] }}"/>
+  {%- endfor %}
+  <polygon class="tour-line" points="{{ t.polygon }}"/>
+  {%- for a, b in t.added %}
+  <line class="new-edge" x1="{{ fig.points[a][0] }}" y1="{{ fig.points[a][1] }}" x2="{{ fig.points[b][0] }}" y2="{{ fig.points[b][1] }}"/>
+  {%- endfor %}
+  {%- for stop in t.ring %}
+  <circle class="move-ring" cx="{{ fig.points[stop][0] }}" cy="{{ fig.points[stop][1] }}" r="4.2"/>
+  {%- endfor %}
+  {%- for x, y in fig.points %}
+  <circle class="{{ 'depot' if loop.first else 'stop' }}" cx="{{ x }}" cy="{{ y }}" r="{{ 2.6 if loop.first else 1.9 }}"/>
+  {%- if labels %}<text class="stop-label" x="{{ x }}" y="{{ y - 3.6 }}" text-anchor="middle">{{ 'D' if loop.first else loop.index0 }}</text>{% endif %}
+  {%- endfor %}
+</svg>
+{%- endmacro %}
+
+{% macro order_text(route) -%}
+{% for stop in route %}{{ 'D' if stop == 0 else stop }} → {% endfor %}D
+{%- endmacro %}
+
+{#
+  The tour's stops as chips, with the connector after each chip standing for an edge.
+  `cut` marks edges that a later tour removes; `fresh` marks edges new in this tour.
+  `mark` highlights chips; `bracket` is a (first, last) pair of positions to bracket.
+#}
+{% macro order_strip(route, cut=(), fresh=(), mark=(), bracket=None) -%}
+<span class="order-strip" aria-hidden="true">
+  {%- for stop in route %}
+  {%- set i = loop.index0 %}
+  {%- set following = route[i + 1] if not loop.last else 0 %}
+  {%- set edge = (stop, following) if stop < following else (following, stop) %}
+  <span class="order-chip{% if stop in mark %} marked{% endif %}{% if stop == 0 %} depot-chip{% endif %}{% if bracket and bracket[0] <= i <= bracket[1] %} bracketed{% if i == bracket[0] %} bracket-start{% endif %}{% if i == bracket[1] %} bracket-end{% endif %}{% endif %}">{{ 'D' if stop == 0 else stop }}</span>
+  <span class="order-link{% if edge in cut %} cut{% endif %}{% if edge in fresh %} fresh{% endif %}"></span>
+  {%- endfor %}
+  <span class="order-chip depot-chip">D</span>
+</span>
+{%- endmacro %}
+
+{% macro signed(value) -%}{{ '+' if value > 0 else '−' if value < 0 else '' }}{{ '%.2f' | format(value | abs) }}{%- endmacro %}
+
+{# The exact change from `before` to `after`, as the lesson text and the lab report it. #}
+{% macro change(after, before) -%}{{ signed(after - before) }}{%- endmacro %}
+{% macro gap(after, before) -%}{{ '%.2f' | format((after - before) | abs) }}{%- endmacro %}

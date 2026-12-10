@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ConfigDict, Field
 
+from .figures import build as figure_data
 from .highlight import highlight_python
 from .lessons import BY_SLUG, LESSONS
 from .solvers import PROBLEMS, route_distance
@@ -70,7 +71,7 @@ def lesson_page(request: Request, slug: str):
     following = LESSONS[next_index] if next_index < len(LESSONS) else None
     source = "\n\n".join(getsource(fn) for fn in (route_distance, *lesson.support_code, lesson.solve))
     return _page(request, "lesson.html", lesson=lesson, following=following,
-                 source=highlight_python(source))
+                 source=highlight_python(source), fig=figure_data())
 
 
 @app.get("/comparison")

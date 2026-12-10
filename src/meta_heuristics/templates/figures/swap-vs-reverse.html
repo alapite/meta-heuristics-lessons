@@ -1,0 +1,11 @@
+{% import "figures/_macros.html" as m with context %}
+{% set swap, reversal = fig.swap_vs_reverse %}
+{% set start = fig.start %}
+<figure class="concept-figure">
+  <div class="fig-pair">
+    <div class="fig-panel">{{ m.tour_map(swap) }}<p class="fig-value"><strong>{{ "%.2f" | format(swap.distance) }}</strong> best swap, 3 ↔ 7 ({{ m.change(swap.distance, start.distance) }})</p></div>
+    <div class="fig-panel">{{ m.tour_map(reversal) }}<p class="fig-value"><strong>{{ "%.2f" | format(reversal.distance) }}</strong> best reversal, 5 … 1 ({{ m.change(reversal.distance, start.distance) }})</p></div>
+  </div>
+  <p class="fig-key" aria-hidden="true"><span><i class="key-new"></i>new edge</span><span><i class="key-removed"></i>removed edge</span><span><i class="key-ring"></i>stops named by the move</span></p>
+  <figcaption>FIG. A / The best neighbor of the same starting tour ({{ "%.2f" | format(start.distance) }}) under each edit. The rule is identical; only the neighborhood differs, and the best reversal saves ten times as much as the best swap.</figcaption>
+</figure>

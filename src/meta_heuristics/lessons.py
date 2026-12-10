@@ -48,18 +48,21 @@ LESSONS = (
                     "is the total straight-line distance along that tour, including the trip back. "
                     "The search space is the set of all possible orderings. With the depot fixed, "
                     "seven delivery stops already give 7! = 5,040 orderings, counting a tour and its "
-                    "reverse separately. An evaluation means scoring one of those orderings."),
+                    "reverse separately. An evaluation means scoring one of those orderings.",
+                    figure="orderings"),
             Passage("What counts as a neighbor?", "A neighbor is a tour you can reach with one "
                     "allowed edit. Here the edit is swapping any two delivery stops in the "
                     "ordering. They can be far apart on the map or in the list; being a neighbor "
                     "means being one edit away. With seven delivery stops there are 7 × 6 ÷ 2 = 21 "
-                    "pairs to try. The depot stays in place and the swap preserves every stop."),
+                    "pairs to try. The depot stays in place and the swap preserves every stop.",
+                    figure="neighbor"),
             Passage("Choose the best improvement", "Start with a tour shuffled using the seed. "
                     "Score each swap from that same tour before choosing the shortest candidate. "
                     "Move only if it is strictly shorter, then build a fresh neighborhood around "
                     "the new tour. This is a greedy rule: it chooses the biggest immediate gain. "
                     "Although the name says ‘climbing’, shorter distance is better, so imagine "
-                    "walking downhill on a landscape whose height is the tour length."),
+                    "walking downhill on a landscape whose height is the tour length.",
+                    figure="sweep"),
             Passage("Local and global optima", "If a complete sweep finds no shorter neighbor, "
                     "the tour is a local optimum for this particular swap rule. A global optimum "
                     "is the shortest tour among all orderings. Reaching one can require a "
@@ -109,7 +112,8 @@ LESSONS = (
                     "equal or worse. Simulated annealing can cross that barrier: accepting a longer "
                     "tour changes which swaps are available next. A route that was two edits away "
                     "becomes just one edit away after the first swap. At each step annealing "
-                    "samples one random pair, rather than checking every possible pair."),
+                    "samples one random pair, rather than checking every possible pair.",
+                    figure="uphill-path"),
             Passage("The acceptance rule", "Subtract the current distance from the proposed "
                     "distance to get the change, Δ. If Δ is zero or negative, take the move. "
                     "Otherwise, draw a random number between 0 and 1 and accept if it is below "
@@ -121,12 +125,14 @@ LESSONS = (
                     "uphill swap a better chance. This lab multiplies T by the cooling factor "
                     "after every proposal, accepted or rejected. A factor closer to 1 cools "
                     "more slowly. Cooling too fast can trap the run early; cooling too slowly "
-                    "can spend much of a short budget wandering."),
+                    "can spend much of a short budget wandering.",
+                    figure="cooling"),
             Passage("Current tour versus best tour", "The next swap always starts from the "
                     "current tour. The best tour is a separate record of the shortest one "
                     "visited so far. The current distance can rise and fall; the best distance "
                     "can only stay flat or fall. Annealing may explore beyond a local optimum, "
-                    "but a finite run can still miss the global optimum."),
+                    "but a finite run can still miss the global optimum.",
+                    figure="current-best"),
         ),
         (
             Passage("Evaluation 1 · Start with 329.86", "With the same map and seed as hill "
@@ -166,7 +172,8 @@ LESSONS = (
                     "held at the same time. A generation is one version of that group. Start by "
                     "shuffling and scoring several tours. Then use that generation to produce the "
                     "next one. This lets different candidates carry different promising stop "
-                    "orders at the same time."),
+                    "orders at the same time.",
+                    figure="population"),
             Passage("Select parents by tournament", "For each parent, draw three candidates at "
                     "random and choose the shortest among those three. A candidate can be drawn "
                     "more than once. Good routes are more likely to produce children, but a "
@@ -183,12 +190,14 @@ LESSONS = (
                     "orders that crossover alone may not produce, especially when the parents "
                     "are alike. Separately, the shortest tour is copied into the next "
                     "generation unchanged. This is elitism: the best score cannot get worse, "
-                    "even when the average score does."),
+                    "even when the average score does.",
+                    figure="mutation-elitism"),
             Passage("Spend the budget on width or depth", "A larger population can start with "
                     "more varied tours, but it takes more evaluations to replace most of them. "
                     "A smaller population can go through more generations under the same "
                     "budget, but its members can become similar quickly. Neither setting "
-                    "guarantees a better result."),
+                    "guarantees a better result.",
+                    figure="budget-split"),
         ),
         (
             Passage("Evaluation 12 · Score the initial population", "The lab maps out the "
@@ -230,7 +239,8 @@ LESSONS = (
                     "defines the neighbors. Lesson 01 fixed the edit as a swap. A local optimum "
                     "is only local with respect to that edit: change the edit and a tour that "
                     "was stuck may have improving neighbors again. 2-opt keeps the rule and "
-                    "replaces the edit."),
+                    "replaces the edit.",
+                    figure="swap-vs-reverse"),
             Passage("Reverse a run of stops", "Choose two positions in the tour and reverse "
                     "every stop between them, inclusive. Reversing 4 … 2 in D → 5 → 4 → 3 → 7 → "
                     "2 → 1 → 6 gives D → 5 → 2 → 7 → 3 → 4 → 1 → 6. Only two edges change: 5–4 "
@@ -238,7 +248,8 @@ LESSONS = (
                     "opposite direction, and straight-line distance is the same both ways. "
                     "Seven delivery stops still give 21 pairs of positions. One pair reverses "
                     "every delivery stop, which drives the same tour backwards: its change is "
-                    "always exactly zero."),
+                    "always exactly zero.",
+                    figure="reversal"),
             Passage("Why crossings vanish", "Suppose edges A–B and C–D cross at a point X, with "
                     "the tour running A → B … C → D. Reversing B … C replaces them with A–C and "
                     "B–D. The old pair is as long as AX + XC plus BX + XD, and each of those "
@@ -251,7 +262,8 @@ LESSONS = (
                     "tour, most of those four-edge changes are bad ones, so swap neighborhoods "
                     "run out of improvements early. A reversal changes exactly two edges, which "
                     "is a finer edit. 2-opt optima are still only local, but on these maps they "
-                    "are much closer to the best tour."),
+                    "are much closer to the best tour.",
+                    figure="edges-changed"),
         ),
         (
             Passage("Evaluation 1 · Same start", "With the same map and seed, the shuffled "

@@ -1,0 +1,21 @@
+<figure class="concept-figure">
+  <div class="fig-split">
+    <div>
+      <p class="fig-subtitle">Mutation: swap two stops in a child</p>
+      <div class="crossover">
+        <div class="ox-row" aria-hidden="true"><span class="ox-name">Child</span><span class="ox-cell">F</span><span class="ox-cell ox-fill">B</span><span class="ox-cell">C</span><span class="ox-cell">A</span><span class="ox-cell ox-fill">E</span></div>
+        <div class="ox-row" aria-hidden="true"><span class="ox-name">Mutated</span><span class="ox-cell">F</span><span class="ox-cell ox-fill">E</span><span class="ox-cell">C</span><span class="ox-cell">A</span><span class="ox-cell ox-fill">B</span></div>
+      </div>
+      <p class="caption">With the default rate, a child is mutated 25% of the time.</p>
+    </div>
+    <div>
+      <p class="fig-subtitle">Elitism: copy the best tour forward</p>
+      <div class="generation-rows" role="img" aria-label="Generation 1 has the elite tour at 314.20 and 11 others with mean 391.16. Generation 2 keeps the elite unchanged and adds 11 children; the mean falls to 367.72.">
+        <div class="gen-row" aria-hidden="true"><span class="ox-name">Gen 1</span><span class="gen-box elite">314.20</span>{% for _ in range(11) %}<span class="gen-box"></span>{% endfor %}<span class="gen-note">mean 391.16</span></div>
+        <div class="gen-row" aria-hidden="true"><span class="ox-name">Gen 2</span><span class="gen-box elite">314.20</span>{% for _ in range(11) %}<span class="gen-box child"></span>{% endfor %}<span class="gen-note">mean 367.72</span></div>
+      </div>
+      <p class="caption">The elite costs no evaluation; the 11 children cost 11.</p>
+    </div>
+  </div>
+  <figcaption>FIG. D / Above: the child from FIG. C with B and E swapped. Order crossover could not produce this ordering from those two parents. Below: generations 1 and 2 of the worked example. The copied elite keeps the best at 314.20 while the mean improves.</figcaption>
+</figure>

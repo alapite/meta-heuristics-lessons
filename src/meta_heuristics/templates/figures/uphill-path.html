@@ -1,0 +1,12 @@
+{% import "figures/_macros.html" as m with context %}
+{% set stuck, worse, better = fig.uphill_path %}
+<figure class="concept-figure">
+  <div class="fig-trio">
+    <div class="fig-panel">{{ m.tour_map(stuck) }}<p class="fig-value"><strong>{{ "%.2f" | format(stuck.distance) }}</strong> stuck: no single swap is shorter</p></div>
+    <div class="fig-arrow-label uphill" aria-hidden="true"><span>swap 5 ↔ 1</span><strong>{{ m.change(worse.distance, stuck.distance) }}</strong><span>→</span></div>
+    <div class="fig-panel">{{ m.tour_map(worse) }}<p class="fig-value"><strong>{{ "%.2f" | format(worse.distance) }}</strong> worse, but…</p></div>
+    <div class="fig-arrow-label downhill" aria-hidden="true"><span>swap 4 ↔ 2</span><strong>{{ m.change(better.distance, worse.distance) }}</strong><span>→</span></div>
+    <div class="fig-panel">{{ m.tour_map(better) }}<p class="fig-value"><strong>{{ "%.2f" | format(better.distance) }}</strong> far shorter than the start</p></div>
+  </div>
+  <figcaption>FIG. A / Hill climbing’s stuck tour from lesson 01. Accepting one swap that adds {{ m.gap(worse.distance, stuck.distance) }} puts a tour of {{ "%.2f" | format(better.distance) }} just one swap away. Hill climbing can never take the first step; annealing sometimes will.</figcaption>
+</figure>
