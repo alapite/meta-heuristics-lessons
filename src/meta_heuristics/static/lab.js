@@ -525,20 +525,45 @@ async function runSeeds() {
 
 const motion = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-async function showExampleFrame(position) {
+// The worked-example button the reader last jumped from, so they can get back to it.
+let returnTo = null;
+
+async function showExampleFrame(button) {
+  const position = Number(button.dataset.frame);
   if (lastSettings !== defaults || comparisons) {
     form.reset();
     await start();
   }
   if (!run) return;
   seek(position < 0 ? run.trace.length + position : position);
-  byId("lab").scrollIntoView({behavior: motion(), block: "start"});
+  // One history entry per visit to the lab, so the browser's back button returns to the text.
+  if (returnTo === null) history.pushState({lab: true}, "", "#lab");
+  else history.replaceState({lab: true}, "", "#lab");
+  returnTo = button;
+  const step = button.closest("li");
+  byId("example-return-step").textContent = step.querySelector("h3").textContent;
+  byId("example-return").hidden = false;
+  byId("run-output").scrollIntoView({behavior: motion(), block: "start"});
   // Move focus off the button so the arrow keys and space step through frames straight away.
   byId("lab").focus({preventScroll: true});
 }
 
-form.addEventListener("submit", (event) => { event.preventDefault(); start(); });
-byId("compare").addEventListener("click", () => start(true));
+function returnToExample() {
+  const button = returnTo;
+  returnTo = null;
+  byId("example-return").hidden = true;
+  if (!button) return;
+  const step = button.closest("li");
+  step.scrollIntoView({behavior: motion(), block: "center"});
+  button.focus({preventScroll: true});
+  step.classList.remove("returned");
+  void step.offsetWidth;  // Restart the highlight animation if it is already running.
+  step.classList.add("returned");
+}
+
+const hideReturn = () => { byId("example-return").hidden = true; };
+form.addEventListener("submit", (event) => { event.preventDefault(); hideReturn(); start(); });
+byId("compare").addEventListener("click", () => { hideReturn(); start(true); });
 byId("run-seeds").addEventListener("click", runSeeds);
 byId("show-best").addEventListener("change", () => drawMap(run.trace[index]));
 byId("previous").addEventListener("click", () => seek(index - 1));
@@ -568,8 +593,15 @@ byId("event-strip")?.addEventListener("click", (event) => {
   seek(nearestIndex((px - PLOT.left) / (PLOT.right - PLOT.left) * last));
 });
 for (const button of document.querySelectorAll(".show-frame")) {
-  button.addEventListener("click", () => showExampleFrame(Number(button.dataset.frame)));
+  button.addEventListener("click", () => showExampleFrame(button));
 }
+byId("example-back").addEventListener("click", () => {
+  if (history.state?.lab) history.back();  // popstate below scrolls back to the step.
+  else returnToExample();
+});
+addEventListener("popstate", () => {
+  if (returnTo) returnToExample();
+});
 document.addEventListener("keydown", (event) => {
   if (!run || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.target.closest("input, select, textarea, button, summary, a")) return;

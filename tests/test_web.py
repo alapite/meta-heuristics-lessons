@@ -29,6 +29,8 @@ class WebTests(unittest.IsolatedAsyncioTestCase):
     async def test_lesson_pages_link_examples_to_frames_and_highlight_source(self):
         page = (await self.client.get("/lessons/hill-climbing")).text
         self.assertIn('data-frame="1"', page)
+        self.assertIn('id="example-step-2"', page)
+        self.assertIn('id="example-back"', page)
         self.assertIn('class="tok-kw">def</span>', page)
         self.assertIn('id="neighborhood"', page)
         self.assertIn('class="concept-figure"', page)

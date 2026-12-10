@@ -196,6 +196,14 @@ summary { font: .81rem/1.5 var(--mono); cursor: pointer; padding-block: .65rem; 
 /* ---------- Worked example ---------- */
 .show-frame { margin-top: .55rem; padding: .4rem .6rem; background: transparent; color: var(--ink); border-color: var(--ink); }
 .example-note { margin-top: 1rem; color: var(--muted); font: .7rem/1.5 var(--mono); }
+.worked-example li { scroll-margin: 6rem; border-radius: 2px; }
+.worked-example li.returned { animation: returned 2s ease-out; }
+@keyframes returned { from { background: color-mix(in srgb, var(--algo) 30%, transparent); box-shadow: 0 0 0 .6rem color-mix(in srgb, var(--algo) 30%, transparent); } }
+.example-return { position: sticky; top: .5rem; z-index: 4; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; margin-bottom: 1rem; padding: .55rem .6rem .55rem .9rem; background: var(--ink); color: var(--paper); box-shadow: 0 6px 18px #0002; }
+.example-return p { font-size: .98rem; }
+.example-return-label { margin-right: .5rem; color: color-mix(in srgb, var(--algo) 55%, var(--paper)); font: bold .7rem/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.example-return button { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+#run-output { scroll-margin-top: .5rem; }
 
 /* ---------- Code ---------- */
 .pseudocode code { display: block; }

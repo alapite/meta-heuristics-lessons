@@ -25,12 +25,12 @@
       <p>Harbor deliveries · Seed 17 · Default settings</p>
       <ol>
         {% for passage in lesson.example %}
-        <li class="concept"><h3>{{ passage.heading }}</h3><p>{{ passage.text }}</p>
+        <li class="concept" id="example-step-{{ loop.index }}"><h3>{{ passage.heading }}</h3><p>{{ passage.text }}</p>
           {% if passage.frame is not none %}<button type="button" class="show-frame" data-frame="{{ passage.frame }}">Show this in the lab ↓</button>{% endif %}
         </li>
         {% endfor %}
       </ol>
-      <p class="example-note">Each button resets the lab to these settings if you have changed them.</p>
+      <p class="example-note">Each button resets the lab to these settings if you have changed them. Use “Back to the text” in the lab, or your browser’s back button, to return here.</p>
     </section>
   </div>
   <section class="code-section" aria-labelledby="code-title">
@@ -69,6 +69,10 @@
     <p id="lab-error" role="alert" hidden></p>
     <p id="run-status" role="status">Preparing the example…</p>
     <div id="run-output" hidden>
+      <div id="example-return" class="example-return" hidden>
+        <p><span class="example-return-label">Worked example</span> <span id="example-return-step"></span></p>
+        <button type="button" id="example-back" class="secondary">↑ Back to the text</button>
+      </div>
       <div class="visuals">
         <figure class="route-panel">
           <figcaption><strong>Tour map</strong><label class="check"><input id="show-best" type="checkbox"> Show best tour</label></figcaption>
