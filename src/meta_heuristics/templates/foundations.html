@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "figures/square.html" import square %}
 {% block title %}Understanding optimization · Field Guide{% endblock %}
 {% block content %}
 <article class="wrap lesson">
@@ -12,8 +13,16 @@
     <div>
       <h2>Take the long way home.</h2>
       <p>Four corners of a square, clockwise: Depot, A, B, C. Each side measures 10 units. A diagonal measures about 14.14. Start with Depot → A → C → B → Depot. Move one stop at a time. Can you avoid both diagonals?</p>
-      <ol id="stops"></ol>
-      <p id="tour-result" role="status"></p>
+      <div class="square-exercise">
+        <figure class="concept-figure">
+          {{ square("ACB", true) }}
+          <figcaption id="square-caption">FIG. A / Two sides and two diagonals. The crossing is not a stop.</figcaption>
+        </figure>
+        <div>
+          <ol id="stops"></ol>
+          <p id="tour-result" role="status"></p>
+        </div>
+      </div>
       <noscript>Try ordering the stops on paper. Add all four legs, including the return home.</noscript>
       <details><summary>Check the shortest distance</summary>
         <p>Four sides cost 40. No leg can be shorter than 10, so this is a global optimum. Reversing the tour works too.</p>
@@ -24,7 +33,23 @@
     <p class="eyebrow">02 / Scale it up</p>
     <div>
       <h2>Which route do you try next?</h2>
-      <p>With three deliveries there are 3 × 2 × 1 = 6 orders. With seven there are 5,040. If you can only score 240, every choice matters.</p>
+      <p>With three deliveries there are 3 × 2 × 1 = 6 orders. Start at the square depot and follow the arrows. Can you find the reverse of your route?</p>
+      <figure class="concept-figure">
+        <div class="tour-atlas">
+          {% for order in ["ABC", "ACB", "BAC", "CBA", "BCA", "CAB"] %}
+          <figure data-order="{{ order }}">
+            {{ square(order) }}
+            <figcaption>{{ order|join(" ") }}<br>{{ "40.00" if order in ("ABC", "CBA") else "48.28" }}</figcaption>
+          </figure>
+          {% endfor %}
+        </div>
+        <figcaption>FIG. B / Six orders, three pairs. Read down each column: reversing a tour changes its direction but keeps its length.</figcaption>
+      </figure>
+      <p>With seven deliveries there are 5,040 orders. If you can only score 240, every choice matters.</p>
+      <figure class="concept-figure">
+        <div class="budget-blocks" aria-hidden="true">{% for _ in range(21) %}<span></span>{% endfor %}</div>
+        <figcaption>FIG. C / Each block represents 240 orders. Even if you never repeat a tour, your budget covers just one of 21 blocks (about 4.8%).</figcaption>
+      </figure>
       <p>A heuristic is a practical rule, such as visiting the closest remaining stop. A metaheuristic is a broader strategy for guiding a search. Local search edits a route and examines nearby alternatives. A move defines what “nearby” means: hill climbing here swaps stops; 2-opt reverses a segment. The rule for accepting a move is a separate decision.</p>
     </div>
   </section>
@@ -38,7 +63,9 @@
         <div><dt>Objective function</dt><dd>The rule for scoring an answer. Here we minimize the total distance, including the return leg.</dd></div>
         <div><dt>Candidate and search space</dt><dd>One possible tour is a candidate. All possible tours together form the search space.</dd></div>
         <div><dt>Neighborhood</dt><dd>All candidates one permitted edit away from the current solution.</dd></div>
-        <div><dt>Local optimum</dt><dd>No neighbor improves your score. A different move, such as a reversal instead of a swap, may still help.</dd></div>
+        <div><dt>Local optimum</dt><dd>No neighbor improves your score. A different move, such as a reversal instead of a swap, may still help.
+          {% include "figures/landscape.html" %}
+        </dd></div>
         <div><dt>Global optimum</dt><dd>The best score anywhere in the search space. More than one route can achieve it.</dd></div>
         <div><dt>Evaluation budget</dt><dd>The maximum number of candidate scores you can calculate. Some searches stop early.</dd></div>
         <div><dt>Random seed</dt><dd>A starting value for a random number generator. Repeat the same search with the same settings and seed to replay its decisions.</dd></div>

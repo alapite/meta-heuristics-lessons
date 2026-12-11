@@ -1,5 +1,7 @@
 const stops = document.querySelector("#stops");
 const order = ["A", "C", "B"];
+const map = document.querySelector("#square-tour");
+const atlas = document.querySelectorAll(".tour-atlas figure");
 let attempts = 0;
 
 function score() {
@@ -8,6 +10,18 @@ function score() {
   const lengths = tour.slice(1).map((end, i) =>
     Math.abs(corners.indexOf(end) - corners.indexOf(tour[i])) === 2 ? Math.sqrt(200) : 10);
   const total = lengths.reduce((sum, length) => sum + length, 0);
+  const diagonals = lengths.filter(length => length > 10).length;
+  for (const card of atlas) {
+    const current = card.dataset.order === order.join("");
+    card.setAttribute("aria-current", String(current));
+    if (current) {
+      map.querySelector(".square-path").replaceWith(card.querySelector(".square-path").cloneNode(true));
+    }
+  }
+  map.setAttribute("aria-label", `${tour.join(" → ")}. ${diagonals} diagonals. ${total.toFixed(2)} units.`);
+  document.querySelector("#square-caption").textContent = diagonals
+    ? "FIG. A / Two sides and two diagonals. The crossing is not a stop."
+    : "FIG. A / Four sides, no diagonals. Each leg is 10 units.";
   document.querySelector("#tour-result").textContent =
     `${tour.join(" → ")} · ${total.toFixed(2)} units · Evaluations: ${++attempts}`;
 }

@@ -1,0 +1,32 @@
+{% macro square(order, live=false) %}
+{% set points = {"D": (32, 32), "A": (192, 32), "B": (192, 192), "C": (32, 192)} %}
+{% set tour = "D" ~ order ~ "D" %}
+<svg viewBox="0 0 224 224" class="square-map"
+     {% if live %}id="square-tour" role="img" aria-label="Depot → A → C → B → Depot. 2 diagonals. 48.28 units."
+     {% else %}aria-hidden="true"{% endif %}>
+  {% if live %}
+  <defs>
+    <marker id="tour-arrow" viewBox="0 0 24 24" markerWidth="5" markerHeight="5" refX="12" refY="12" orient="auto">
+      <path d="M3 2 L22 12 L3 22 Z" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>
+    </marker>
+  </defs>
+  {% endif %}
+  <rect x="32" y="32" width="160" height="160" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 6"/>
+  <g class="square-path">
+    {% for i in range(4) %}
+      {% set x, y = points[tour[i]] %}
+      {% set u, v = points[tour[i+1]] %}
+      <polyline points="{{ x }},{{ y }} {{ x + (u-x)*0.32 }},{{ y + (v-y)*0.32 }} {{ u }},{{ v }}"
+                fill="none" stroke="var(--ink)" stroke-width="5" marker-mid="url(#tour-arrow)"/>
+    {% endfor %}
+  </g>
+  {% for name, (x, y) in points.items() %}
+    {% if name == "D" %}
+    <rect x="14" y="14" width="36" height="36" rx="3" fill="var(--accent)"/>
+    {% else %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="18" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>
+    {% endif %}
+    <text x="{{ x }}" y="{{ y+7 }}" text-anchor="middle" fill="{{ 'var(--paper)' if name == 'D' else 'var(--ink)' }}">{{ name }}</text>
+  {% endfor %}
+</svg>
+{% endmacro %}

@@ -97,6 +97,16 @@ summary { font: .81rem/1.5 var(--mono); cursor: pointer; padding-block: .65rem; 
 #stops button { margin: .25rem 0 .25rem 1rem; }
 #stops li:first-child button:first-child, #stops li:last-child button:last-child { visibility: hidden; }
 #tour-result { font: .9rem/1.6 var(--mono); }
+.square-exercise { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); align-items: center; gap: 1rem; max-width: 62ch; }
+.square-map { display: block; width: 100%; max-width: 16rem; margin-inline: auto; font: bold 21px var(--mono); }
+.tour-atlas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.tour-atlas figure { padding: .4rem 0; text-align: center; border: 2px solid transparent; }
+.tour-atlas [aria-current=true] { background: var(--paper); border-color: var(--accent); }
+.tour-atlas [aria-current=true] figcaption::before { content: "Now: "; color: var(--accent); }
+.tour-atlas figcaption { letter-spacing: 0; }
+.budget-blocks { display: grid; grid-template-columns: repeat(21, 1fr); gap: 3px; }
+.budget-blocks span { height: 2rem; border: 1px solid var(--muted); background: var(--paper); }
+.budget-blocks span:first-child { background: var(--accent); }
 #history, #seeds-table, #moves, #legs { overflow: auto; max-height: 28rem; margin-bottom: 1rem; }
 #history, #moves, #legs { width: 100%; }
 #event-filter { max-width: 100%; }

@@ -27,8 +27,15 @@ class LearningFlows(unittest.TestCase):
         page = self.page
         page.goto(BASE)
         page.get_by_role("link", name="00. Foundations").click()
+        diagram = page.locator("#square-tour")
+        expect(diagram).to_have_accessible_name("Depot → A → C → B → Depot. 2 diagonals. 48.28 units.")
+        expect(page.locator(".tour-atlas figure")).to_have_count(6)
+        expect(page.locator(".tour-atlas [aria-current=true]")).to_contain_text("A C B")
         page.get_by_role("button", name="Move B earlier").click()
         expect(page.locator("#tour-result")).to_contain_text("40.00")
+        expect(diagram).to_have_accessible_name("Depot → A → B → C → Depot. 0 diagonals. 40.00 units.")
+        expect(page.locator(".tour-atlas [aria-current=true]")).to_contain_text("A B C")
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         page.get_by_role("searchbox").fill("seed")
         expect(page.locator("#terms dt:visible")).to_have_text(["Random seed"])
 
