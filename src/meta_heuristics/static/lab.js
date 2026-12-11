@@ -2,6 +2,8 @@ import {
   algorithms, byId, describeError, drawSeeds, drawTour, format, linear, pointerPosition, postJSON,
   showTooltip, svg, ticks,
 } from "./charts.js";
+import {explain, setupPrediction} from "./learning.js";
+import {frameTables, historyTables} from "./records.js";
 
 const form = byId("lab-form");
 const algorithm = form.dataset.algorithm;
@@ -381,12 +383,14 @@ function drawMap(frame) {
   byId("tour-order").textContent = [...order.map((stop) => (stop === 0 ? "Depot" : stop)), "Depot"].join(" → ");
   byId("route").setAttribute("aria-label", `${showBest ? "Best" : "Current"} tour on ${run.problem.name}: `
     + byId("tour-order").textContent);
+  if (byId("records").open) frameTables(run, index, algorithm);
 }
 
 function highlightPseudocode(frame) {
   const line = index === 0 ? 0 : pseudocodeEvents[frame.event] ?? 0;
   for (const node of document.querySelectorAll(".pseudo-line")) {
     node.classList.toggle("active", Number(node.dataset.line) === line);
+    node.setAttribute("aria-current", Number(node.dataset.line) === line ? "step" : "false");
   }
 }
 
@@ -411,6 +415,12 @@ function render() {
   drawEventStrip(frame);
   drawNeighborhood(frame);
   highlightPseudocode(frame);
+  byId("guide-note").textContent = explain(run.trace, index);
+  byId("advance").textContent = byId("next").disabled ? "Restart walkthrough" : "Explain next decision →";
+  if (timer === null || byId("next").disabled) {
+    byId("announcement").textContent = byId("guided").checked
+      ? byId("guide-note").textContent : `Frame ${index + 1}. ${eventDetail(frame)}`;
+  }
 }
 
 function drawMultiples() {
@@ -489,6 +499,7 @@ async function start(compare = false) {
     byId("run-status").textContent = `${run.problem.name} · seed ${settings.seed} · exact optimum ${format(run.problem.optimum)}`;
     drawLegend();
     drawMultiples();
+    if (byId("records").open) historyTables(comparisons ?? [[algorithm, run]], events, true);
     seek(0);
   } catch (error) {
     byId("lab-error").textContent = describeError(error);
@@ -602,11 +613,22 @@ byId("example-back").addEventListener("click", () => {
 addEventListener("popstate", () => {
   if (returnTo) returnToExample();
 });
-document.addEventListener("keydown", (event) => {
+setupPrediction(algorithm);
+byId("records").ontoggle = () => {
+  if (!byId("records").open || !run) return;
+  pause();
+  frameTables(run, index, algorithm);
+  historyTables(comparisons ?? [[algorithm, run]], events, true);
+};
+byId("event-filter").onchange = () => historyTables(comparisons ?? [[algorithm, run]], events, false);
+byId("guided").onchange = () => {
+  pause();
+  byId("guide").hidden = !byId("guided").checked;
+};
+byId("advance").onclick = () => seek((index + 1) % run.trace.length);
+byId("lab").addEventListener("keydown", (event) => {
   if (!run || event.altKey || event.ctrlKey || event.metaKey) return;
-  if (event.target.closest("input, select, textarea, button, summary, a")) return;
-  const box = byId("lab").getBoundingClientRect();
-  if (box.bottom < 0 || box.top > innerHeight) return;
+  if (event.target !== byId("lab")) return;
   const actions = {
     ArrowLeft: () => seek(index - 1),
     ArrowRight: () => seek(index + 1),

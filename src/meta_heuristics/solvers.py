@@ -34,6 +34,7 @@ class Frame:
     delta: float | None = None
     # Every scored edit in a sweep, as (first stop, second stop, change in distance).
     neighborhood: tuple[tuple[int, int, float], ...] | None = None
+    draw: float | None = None
 
 
 def route_distance(points: Sequence[Point], route: Route) -> float:
@@ -156,7 +157,8 @@ def anneal(
         candidate = _swap(route, first, second)
         score = route_distance(points, candidate)
         delta = score - distance
-        if delta <= 0 or (temperature > 0 and rng.random() < exp(-delta / temperature)):
+        draw = rng.random() if delta > 0 and temperature > 0 else None
+        if delta <= 0 or (draw is not None and draw < exp(-delta / temperature)):
             route, distance = candidate, score
             event = "uphill" if delta > 0 else "accepted"
             if distance < best_distance:
@@ -165,7 +167,7 @@ def anneal(
         else:
             event = "rejected"
         trace.append(Frame(evaluations, route, distance, best_route, best_distance, event,
-                           temperature, move=move, delta=delta))
+                           temperature, move=move, delta=delta, draw=draw))
         temperature *= cooling
     return trace
 

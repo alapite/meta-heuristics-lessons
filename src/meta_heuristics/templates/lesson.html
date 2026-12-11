@@ -46,7 +46,7 @@
       <details><summary>Read the Python implementation</summary><pre class="python"><code>{{ source }}</code></pre></details>
     </div>
   </section>
-  <section id="lab" aria-labelledby="lab-title" tabindex="-1">
+  <section id="lab" aria-labelledby="lab-title" tabindex="0">
     <header class="lab-heading"><div><p class="eyebrow">04 / The experiment</p><h2 id="lab-title">Route lab</h2></div><p>Distances are in map units. Each evaluation scores one candidate tour.</p></header>
     <form id="lab-form" data-algorithm="{{ lesson.slug }}" data-events="{{ lesson.pseudocode_events | tojson | forceescape }}">
       <label>Map<select name="problem">{% for key, problem in problems.items() %}<option value="{{ key }}">{{ problem.name }}</option>{% endfor %}</select></label>
@@ -112,10 +112,25 @@
         <button type="button" id="next" class="secondary" aria-label="Next frame">→</button>
         <button type="button" id="end" class="secondary">End</button>
         <label>Frame <input type="range" min="0" max="0" value="0" id="frame"></label>
-        <output id="frame-number" for="frame"></output>
+        <output id="frame-number" for="frame" aria-live="off"></output>
         <label class="speed">Speed<select id="speed"><option value="180">0.5×</option><option value="90" selected>1×</option><option value="45">2×</option><option value="15">6×</option></select></label>
       </div>
-      <p class="caption keys">Keys: ← → step · space plays or pauses · Home / End jump. They work when the lab is on screen and no field has focus.</p>
+      <p class="caption keys">Focus the lab section for shortcuts: ← → step · space plays or pauses · Home / End jump.</p>
+      <div class="field-note">
+        <label><input type="checkbox" id="guided"> Guided replay</label>
+        <div id="guide" hidden>
+          <p id="guide-note"></p>
+          <button type="button" id="advance">Explain next decision →</button>
+        </div>
+      </div>
+      <p class="sr-only" role="status" id="announcement"></p>
+      <details id="records">
+        <summary>Read the tour, moves and search history as tables</summary>
+        <div id="legs" role="region" aria-label="Tour distances" tabindex="0"></div>
+        <div id="moves" role="region" aria-label="Scored neighborhood" tabindex="0"></div>
+        <label>Filter history by event <select id="event-filter"></select></label>
+        <div id="history" role="region" aria-label="Search history" tabindex="0"></div>
+      </details>
       <div class="inspect">
         <figure class="trace-panel">
           <figcaption><strong>Where the search is</strong></figcaption>
@@ -149,7 +164,18 @@
       </section>
     </div>
   </section>
-  <section class="exercise"><p class="eyebrow">05 / Your turn</p><div><h2>Predict, run, explain.</h2><p>{{ lesson.exercise }}</p></div></section>
+  <section class="exercise"><p class="eyebrow">05 / Your turn</p><div>
+    <h2>Predict, run, explain.</h2>
+    <form id="prediction" class="field-note" hidden>
+      <p class="caption">Harbor deliveries · seed 17 · separate trial, keeps your lab settings</p>
+      <fieldset><legend id="question"></legend></fieldset>
+      <details><summary>Hint</summary><p id="hint"></p></details>
+      <button>Test prediction</button>
+      <p id="feedback" role="status"></p>
+    </form>
+    <h3>Try it in the lab</h3><p>{{ lesson.exercise }}</p>
+    <a href="#lab">Back to the route lab ↑</a>
+  </div></section>
   <div class="continue">
     {% if following %}<a class="button" href="{{ url_for('lesson_page', slug=following.slug) }}">Next: {{ following.title }} ↗</a>
     {% else %}<a class="button" href="{{ url_for('comparison_page') }}">Wrap up: compare all four ↗</a>{% endif %}

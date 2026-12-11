@@ -62,6 +62,11 @@ def home(request: Request):
     return _page(request, "home.html")
 
 
+@app.get("/foundations")
+def foundations(request: Request):
+    return _page(request, "foundations.html", page="foundations")
+
+
 @app.get("/lessons/{slug}")
 def lesson_page(request: Request, slug: str):
     lesson = BY_SLUG.get(slug)

@@ -1,0 +1,72 @@
+"""Run against the local guide with uv run --with playwright python tests/browser_learning.py."""
+
+import sys
+import unittest
+
+from playwright.sync_api import expect, sync_playwright
+
+
+BASE = sys.argv.pop(1) if len(sys.argv) > 1 else "http://127.0.0.1:8000"
+
+
+class LearningFlows(unittest.TestCase):
+    def setUp(self):
+        engine = sync_playwright().start()
+        self.addCleanup(engine.stop)
+        browser = engine.chromium.launch(channel="chrome")
+        self.addCleanup(browser.close)
+        self.page = browser.new_page(viewport={"width": 390, "height": 844})
+        self.page.set_default_timeout(3000)
+        self.errors = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def test_foundations(self):
+        page = self.page
+        page.goto(BASE)
+        page.get_by_role("link", name="00. Foundations").click()
+        page.get_by_role("button", name="Move B earlier").click()
+        expect(page.locator("#tour-result")).to_contain_text("40.00")
+        page.get_by_role("searchbox").fill("seed")
+        expect(page.locator("#terms dt:visible")).to_have_text(["Random seed"])
+
+    def test_lessons(self):
+        page = self.page
+        for slug, frames in [("hill-climbing", 3), ("simulated-annealing", 240),
+                             ("genetic-algorithms", 22), ("two-opt", 4)]:
+            with self.subTest(slug=slug):
+                page.goto(f"{BASE}/lessons/{slug}")
+                page.get_by_label("Guided replay").check()
+                page.locator("#next").click()
+                expect(page.locator("#guide-note")).to_contain_text("Frame 2")
+                page.locator("#records summary").first.click()
+                expect(page.locator("#legs tbody tr")).to_have_count(8)
+                expect(page.locator("#history tbody tr")).to_have_count(frames)
+                if slug == "simulated-annealing":
+                    page.locator("#event-filter").select_option("uphill")
+                    expect(page.locator("#history tbody tr").first).to_contain_text("Accepted an uphill move")
+                    expect(page.locator("#guide-note")).to_contain_text("random draw")
+                if slug in ("hill-climbing", "two-opt"):
+                    expect(page.locator("#moves tbody tr")).to_have_count(21)
+                page.get_by_role("radio").first.check()
+                page.get_by_role("button", name="Test prediction").click()
+                verdict = "Correct." if slug == "simulated-annealing" else "Check your prediction."
+                expect(page.locator("#feedback")).to_contain_text(verdict + " Harbor")
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+    def test_compare(self):
+        page = self.page
+        page.goto(BASE + "/lessons/hill-climbing")
+        page.locator("#compare").click()
+        expect(page.locator("#multiples")).to_be_visible()
+        page.locator("#records summary").first.click()
+        expect(page.locator("#history table")).to_have_count(4)
+        page.locator("#run-seeds").click()
+        page.locator("#seeds-panel summary").click()
+        expect(page.locator("#seeds-table table").last.locator("tbody tr")).to_have_count(30)
+
+
+if __name__ == "__main__":
+    unittest.main()

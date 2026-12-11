@@ -190,6 +190,38 @@ export function drawSeeds({chart, tooltip, summary, table}, data) {
   table.innerHTML = `<table class="data-table"><thead><tr><th scope="col">Search</th><th scope="col">Best</th>`
     + `<th scope="col">Median</th><th scope="col">Worst</th><th scope="col">Exact optimum</th></tr></thead>`
     + `<tbody>${rows.join("")}</tbody></table>`;
+  const individual = dataTable(`Best distances by seed · optimum ${format(problem.optimum)}`,
+    ["Seed", ...slugs.map(slug => algorithms[slug].name)],
+    seeds.map((seed, i) => [seed, ...slugs.map(slug => {
+      const value = results[slug][i];
+      return format(value) + (isOptimal(value, problem.optimum) ? " (optimal)" : "");
+    })]));
+  table.append(individual);
+  table.tabIndex = 0;
+}
+
+export function dataTable(title, headings, rows) {
+  const table = document.createElement("table");
+  table.className = "data-table";
+  table.createCaption().textContent = title;
+  const head = table.createTHead().insertRow();
+  for (const text of headings) {
+    const cell = document.createElement("th");
+    cell.scope = "col";
+    cell.textContent = text;
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    values.forEach((value, i) => {
+      const cell = document.createElement(i ? "td" : "th");
+      if (!i) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    });
+  }
+  return table;
 }
 
 export async function postJSON(url, body) {

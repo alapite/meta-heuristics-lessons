@@ -12,6 +12,8 @@
   <header class="masthead wrap">
     <a class="brand" href="{{ url_for('home') }}"><span aria-hidden="true">✳</span> Field Guide</a>
     <nav aria-label="Lessons">
+      <a href="{{ url_for('foundations') }}"{% if page == "foundations" %} aria-current="page"{% endif %}>00. Foundations</a>
+      <a href="{{ url_for('foundations') }}#glossary">Glossary</a>
       {% for item in lessons %}
       <a href="{{ url_for('lesson_page', slug=item.slug) }}" style="--algo: {{ item.color }}"{% if lesson and lesson.slug == item.slug %} aria-current="page"{% endif %}><i class="algo-dot" aria-hidden="true"></i><span>{{ item.number }}.</span> {{ item.title }}</a>
       {% endfor %}

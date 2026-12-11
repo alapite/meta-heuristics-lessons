@@ -14,7 +14,8 @@ With [uv](https://docs.astral.sh/uv/) installed, run:
 uv run meta-heuristics
 ```
 
-Open <http://127.0.0.1:8000>. Start with **Hill climbing**. Each worked-example
+Open <http://127.0.0.1:8000>. New to optimization? Try **00. Foundations**
+to rearrange a small tour and search the glossary. Then open **Hill climbing**. Each worked-example
 step has a **Show this in the lab** button that loads the matching frame. In the
 lab:
 
@@ -30,7 +31,12 @@ lab:
 - The pseudocode line behind each frame is highlighted as you step.
 - **Compare all four** overlays every search and shows each one's final tour.
   **Run 30 seeds** plots the best distance of 30 runs per search.
-- Use ← and → to step, space to play or pause, and Home or End to jump.
+- Focus the lab section to use ← and → to step, space to play or pause,
+  and Home or End to jump. Enable **Guided replay** for a decision walkthrough.
+- Expand the tables below playback for distances, scored moves and a filterable
+  event history. Seed comparisons include individual scores below the summary.
+- Use **Test prediction** at the end of each lesson to run a separate Harbor
+  experiment with feedback, without changing the lab settings.
 
 Both maps have an exact optimum, computed with Held–Karp dynamic programming
 (`exact_optimum` in `solvers.py`).
@@ -53,8 +59,29 @@ return the same kind of trace. `exact_optimum(points)` returns the shortest tour
 length for small maps. Each route is a tuple of stop indices, with stop `0` as the depot;
 the final edge back to the depot is included in the distance.
 
+## Host the guide
+
+Build and try the web service locally with Docker:
+
+```sh
+docker build -t field-guide .
+docker run --rm -p 127.0.0.1:8000:8000 field-guide
+```
+
+For a class, deploy the root `Dockerfile` as a web service on a container host.
+Use the host's `PORT` environment variable (default `8000`) and `/` for the
+health check. Route both pages and `/api/` to the same service. Share its HTTPS
+address with learners; they only need a browser with JavaScript enabled.
+
 ## Tests
 
 ```sh
 uv run python -m unittest discover -s tests -v
+```
+
+With the server running and Google Chrome installed, check the interactive
+flows (optionally append a different server URL):
+
+```sh
+uv run --with playwright python tests/browser_learning.py
 ```
