@@ -15,7 +15,7 @@ type Edit = Callable[[Route, int, int], Route]
 class Problem:
     name: str
     points: tuple[Point, ...]
-    optimum: float
+    optimum: float | None
 
 
 @dataclass(frozen=True)
@@ -92,11 +92,24 @@ def _reverse(route: Route, first: int, second: int) -> Route:
     return (*route[:first], *reversed(route[first:second + 1]), *route[second + 1:])
 
 
-def _descend(points: Sequence[Point], edit: Edit, seed: int, budget: int) -> list[Frame]:
+def _start(drawn: Route, initial_route: Sequence[int] | None) -> Route:
+    """Substitute after sampling so later random draws keep their positions."""
+    if initial_route is None:
+        return drawn
+    route = tuple(initial_route)
+    if (len(route) != len(drawn) or route[0] != 0 or any(type(i) is not int for i in route)
+            or sorted(route) != list(range(len(drawn)))):
+        raise ValueError("Start at depot 0 and visit each stop exactly once.")
+    return route
+
+
+def _descend(points: Sequence[Point], edit: Edit, seed: int, budget: int,
+             initial_route: Sequence[int] | None = None) -> list[Frame]:
     """Apply the best improving edit until none improves, holding the first stop fixed."""
     _validate(points, budget)
     rng = Random(seed)
-    route = (0, *rng.sample(range(1, len(points)), len(points) - 1))
+    drawn = (0, *rng.sample(range(1, len(points)), len(points) - 1))
+    route = _start(drawn, initial_route)
     distance = route_distance(points, route)
     evaluations = 1
     trace = [Frame(evaluations, route, distance, route, distance, "start")]
@@ -127,19 +140,22 @@ def _descend(points: Sequence[Point], edit: Edit, seed: int, budget: int) -> lis
     return trace
 
 
-def hill_climb(points: Sequence[Point], *, seed: int = 17, budget: int = 240) -> list[Frame]:
+def hill_climb(points: Sequence[Point], *, seed: int = 17, budget: int = 240,
+               initial_route: Sequence[int] | None = None) -> list[Frame]:
     """Choose the best improving swap of two stops."""
-    return _descend(points, _swap, seed, budget)
+    return _descend(points, _swap, seed, budget, initial_route)
 
 
-def two_opt(points: Sequence[Point], *, seed: int = 17, budget: int = 240) -> list[Frame]:
+def two_opt(points: Sequence[Point], *, seed: int = 17, budget: int = 240,
+            initial_route: Sequence[int] | None = None) -> list[Frame]:
     """Choose the best improving reversal of a run of consecutive stops."""
-    return _descend(points, _reverse, seed, budget)
+    return _descend(points, _reverse, seed, budget, initial_route)
 
 
 def anneal(
     points: Sequence[Point], *, seed: int = 17, budget: int = 240,
     temperature: float = 80, cooling: float = 0.98,
+    initial_route: Sequence[int] | None = None,
 ) -> list[Frame]:
     """Propose random swaps and accept longer tours with probability exp(-delta / T)."""
     _validate(points, budget)
@@ -147,7 +163,8 @@ def anneal(
         raise ValueError("Use a positive finite temperature and a cooling factor between 0 and 1.")
     rng = Random(seed)
     positions = range(1, len(points))
-    route = (0, *rng.sample(positions, len(positions)))
+    drawn = (0, *rng.sample(positions, len(positions)))
+    route = _start(drawn, initial_route)
     distance = route_distance(points, route)
     best_route, best_distance = route, distance
     trace = [Frame(1, route, distance, best_route, best_distance, "start", temperature)]
@@ -182,6 +199,7 @@ def _order_crossover(left: Route, right: Route, rng: Random) -> Route:
 def genetic_search(
     points: Sequence[Point], *, seed: int = 17, budget: int = 240,
     population: int = 12, mutation: float = 0.25,
+    initial_route: Sequence[int] | None = None,
 ) -> list[Frame]:
     """Evolve tours using tournament selection, order crossover, and swap mutation."""
     _validate(points, budget)
@@ -189,10 +207,9 @@ def genetic_search(
         raise ValueError("Use at least two individuals, enough evaluations, and a mutation rate in [0, 1].")
     rng = Random(seed)
     positions = range(1, len(points))
-    generation = []
-    for _ in range(population):
-        route = (0, *rng.sample(positions, len(positions)))
-        generation.append((route_distance(points, route), route))
+    routes = [(0, *rng.sample(positions, len(positions))) for _ in range(population)]
+    routes[0] = _start(routes[0], initial_route)
+    generation = [(route_distance(points, route), route) for route in routes]
 
     evaluations = population
     trace = []

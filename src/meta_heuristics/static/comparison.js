@@ -1,4 +1,5 @@
 import {byId, describeError, drawSeeds, postJSON} from "./charts.js";
+import {setupExperiments} from "./experiments.js";
 
 const form = byId("seeds-form");
 
@@ -29,3 +30,4 @@ async function race() {
 
 form.addEventListener("submit", (event) => { event.preventDefault(); race(); });
 race();
+setupExperiments();

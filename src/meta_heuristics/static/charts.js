@@ -99,19 +99,20 @@ export function drawTour(map, points, order, {color, previous, ring = [], ringDa
   });
 }
 
-const median = (values) => {
+export const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
   const middle = sorted.length >> 1;
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
-const isOptimal = (value, optimum) => Math.abs(value - optimum) < 1e-6;
+const isOptimal = (value, optimum) => optimum != null && Math.abs(value - optimum) < 1e-6;
 
 /** Strip plot of each algorithm's final distances, one row per algorithm, plus a table view. */
 export function drawSeeds({chart, tooltip, summary, table}, data) {
   const {results, seeds, problem} = data;
   const slugs = Object.keys(results);
   const all = slugs.flatMap((slug) => results[slug]);
-  const low = Math.min(problem.optimum, ...all);
+  const known = problem.optimum != null;
+  const low = known ? Math.min(problem.optimum, ...all) : Math.min(...all);
   const high = Math.max(...all);
   const pad = Math.max((high - low) * 0.05, 1);
   const x = linear([low - pad, high + pad], [200, 980]);
@@ -127,8 +128,11 @@ export function drawSeeds({chart, tooltip, summary, table}, data) {
     chart.append(svg("text", {x: x(value), y: bottom + 16, "text-anchor": "middle", class: "axis-text"}, value));
   }
   chart.append(svg("text", {x: 980, y: bottom + 34, "text-anchor": "end", class: "axis-text"}, "Best tour length found (map units)"));
-  chart.append(svg("line", {x1: x(problem.optimum), x2: x(problem.optimum), y1: top - 8, y2: bottom, class: "optimum-line"}));
-  chart.append(svg("text", {x: x(problem.optimum) + 5, y: top - 8, class: "axis-text"}, `exact optimum ${format(problem.optimum)}`));
+  tooltip.hidden = true;
+  if (known) {
+    chart.append(svg("line", {x1: x(problem.optimum), x2: x(problem.optimum), y1: top - 8, y2: bottom, class: "optimum-line"}));
+    chart.append(svg("text", {x: x(problem.optimum) + 5, y: top - 8, class: "axis-text"}, `exact optimum ${format(problem.optimum)}`));
+  }
 
   const marks = [];
   slugs.forEach((slug, row) => {
@@ -170,29 +174,27 @@ export function drawSeeds({chart, tooltip, summary, table}, data) {
       tooltip.hidden = true;
       return;
     }
-    const gap = (nearest.value / problem.optimum - 1) * 100;
+    const gap = known ? (nearest.value / problem.optimum - 1) * 100 : null;
     showTooltip(tooltip, chart, nearest.cx, nearest.cy,
       `<strong>${algorithms[nearest.slug].name}</strong><br>Seed ${nearest.seed}: ${format(nearest.value)}`
-      + `<br>${gap < 1e-6 ? "Exact optimum" : `${format(gap)}% above optimum`}`);
+      + (known ? `<br>${isOptimal(nearest.value, problem.optimum) ? "Exact optimum" : `${format(gap)}% above optimum`}` : ""));
   };
   chart.onpointerleave = () => { tooltip.hidden = true; };
 
-  const hits = slugs.map((slug) => [slug, results[slug].filter((v) => isOptimal(v, problem.optimum)).length]);
-  summary.textContent = `Exact optimum reached, out of ${seeds.length} seeds: `
-    + hits.map(([slug, count]) => `${algorithms[slug].name} ${count}`).join(" · ")
-    + ". The short vertical tick in each row marks the median run.";
+  const hits = slug => results[slug].filter(v => isOptimal(v, problem.optimum)).length;
+  const benchmark = known ? `Exact optimum reached, out of ${seeds.length} seeds: `
+    + slugs.map(slug => `${algorithms[slug].name} ${hits(slug)}`).join(" · ") : `Best observed: ${format(low)}`;
+  summary.textContent = `${benchmark}. The short vertical tick in each row marks the median run.`;
   chart.setAttribute("aria-label", `Best distance for each of ${seeds.length} seeds. ${summary.textContent}`);
 
   const rows = slugs.map((slug) => {
     const values = results[slug];
-    const optimal = values.filter((v) => isOptimal(v, problem.optimum)).length;
-    return `<tr><th scope="row">${algorithms[slug].name}</th><td>${format(Math.min(...values))}</td>`
-      + `<td>${format(median(values))}</td><td>${format(Math.max(...values))}</td><td>${optimal} / ${values.length}</td></tr>`;
+    return [algorithms[slug].name, format(Math.min(...values)), format(median(values)), format(Math.max(...values)),
+      ...(known ? [`${hits(slug)} / ${values.length}`] : [])];
   });
-  table.innerHTML = `<table class="data-table"><thead><tr><th scope="col">Search</th><th scope="col">Best</th>`
-    + `<th scope="col">Median</th><th scope="col">Worst</th><th scope="col">Exact optimum</th></tr></thead>`
-    + `<tbody>${rows.join("")}</tbody></table>`;
-  const individual = dataTable(`Best distances by seed · optimum ${format(problem.optimum)}`,
+  table.replaceChildren(dataTable("Search summary",
+    ["Search", "Best", "Median", "Worst", ...(known ? ["Exact optimum"] : [])], rows));
+  const individual = dataTable(known ? `Best distances by seed · optimum ${format(problem.optimum)}` : "Best observed by seed",
     ["Seed", ...slugs.map(slug => algorithms[slug].name)],
     seeds.map((seed, i) => [seed, ...slugs.map(slug => {
       const value = results[slug][i];
@@ -232,7 +234,17 @@ export async function postJSON(url, body) {
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify(body),
   });
-  if (response.status === 422) throw new Error("Check the settings and try again.");
+  if (response.status === 422) {
+    const {detail} = await response.json().catch(() => ({})) ?? {};
+    const issue = Array.isArray(detail) ? detail[0] : null;
+    const path = Array.isArray(issue?.loc) ? issue.loc.filter(key => key !== "body" &&
+      (Number.isInteger(key) || /^[a-z_]{1,32}$/i.test(key))).join(".") : "";
+    const message = typeof detail === "string" ? detail : issue?.msg;
+    if (typeof message === "string" && message.trim() && !/traceback|[\r\n]/i.test(message)) {
+      throw new Error(`${path ? `${path}: ` : ""}${message.slice(0, 240)}`);
+    }
+    throw new Error("Check the settings and try again.");
+  }
   if (!response.ok) throw new Error("The server could not finish the run. Try again.");
   return response.json();
 }

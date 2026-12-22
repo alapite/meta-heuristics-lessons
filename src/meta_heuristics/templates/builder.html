@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Map builder · Field Guide{% endblock %}
+{% block content %}
+<div class="wrap lesson workspace">
+  <header class="lesson-heading">
+    <p class="eyebrow">Fieldwork / Map builder</p>
+    <h1>Draw your own route.</h1>
+    <p class="lede">Place 4–16 stops, choose a starting tour and see how the searches respond. All tours return to the depot.</p>
+    <a class="lesson-jump" href="#trap">Design a trap ↓</a>
+  </header>
+  <noscript>Enable JavaScript to edit maps and run searches.</noscript>
+  <div id="builder" hidden>
+    <div class="work-tools">
+      <label>Template<select id="template">
+        <option>Local trap</option><option>Square</option><option>Crossing</option>
+        <option>Circle</option><option>Two clusters</option><option>Outlier</option><option>Random</option>
+      </select></label>
+      <label>Layout seed<input id="layout-seed" type="number" min="0" max="4294967295" value="17" required></label>
+      <label>Random stops<input id="random-count" type="number" min="4" max="16" value="8" required></label>
+      <button id="generate">Load template</button>
+      <button id="undo" class="secondary">Undo</button>
+      <button id="clear" class="secondary">Clear</button>
+      <button id="reset-map" class="secondary">Reset</button>
+    </div>
+    <p id="map-note" role="status"></p>
+    <div class="desk">
+      <div class="draft">
+        <figure class="concept-figure" id="map-sheet">
+          <svg id="drawing" viewBox="0 0 100 100" role="img"></svg>
+          <figcaption id="map-caption"></figcaption>
+        </figure>
+        <p class="caption">Click to add, drag to move, or Shift-click to delete a stop. The table offers the same edits. Coordinates run from 5 to 95 from the top left.</p>
+        <div class="work-tools">
+          <label>New X<input type="number" id="add-x" min="5" max="95" step="any" required></label>
+          <label>New Y<input type="number" id="add-y" min="5" max="95" step="any" required></label>
+          <button id="add-stop">Add stop</button>
+        </div>
+      </div>
+      <section>
+        <p class="eyebrow">01 / Map &amp; order</p>
+        <div class="work-tools">
+          <label>Map name<input id="map-name" maxlength="60" required></label>
+          <label>Depot<select id="depot"></select></label>
+          <label>Starting tour<select id="start-mode"><option value="random">Seeded shuffle</option><option value="fixed">Use table order</option></select></label>
+        </div>
+        <p class="caption">Rows follow tour order. Moving a row sets an explicit start. Choosing a depot rotates the tour and renumbers the stops.</p>
+        <div class="work-scroll" tabindex="0" role="region" aria-label="Edit coordinates">
+          <table class="data-table" id="coordinates"><thead><tr><th>Stop</th><th>X</th><th>Y</th><th>Order</th><th>Delete</th></tr></thead><tbody></tbody></table>
+        </div>
+      </section>
+    </div>
+    <section class="file-tools">
+      <h3>Keep a copy</h3>
+      <div class="work-tools">
+        <button id="save-map">Save locally</button>
+        <label>Saved maps<select id="saved"></select></label>
+        <button id="load-map" class="secondary">Load</button>
+        <button id="rename-map" class="secondary">Rename to map name</button>
+        <button id="delete-map" class="secondary">Delete saved copy</button>
+        <button id="export-map" class="secondary">Export JSON</button>
+        <label>Import JSON · 64 KiB max<input id="import-map" type="file" accept=".json,application/json"></label>
+      </div>
+      <p id="storage-note" role="status"></p>
+    </section>
+    <section class="work-section">
+      <p class="eyebrow">02 / Search</p>
+      <h2>Test the route.</h2>
+      <form class="work-tools" id="builder-settings">
+        <label>Search<select name="algorithm">{% for item in lessons %}<option value="{{ item.slug }}">{{ item.title }}</option>{% endfor %}</select></label>
+        <label>Seed<input name="seed" type="number" min="0" max="4294967295" value="17" required></label>
+        <label>Budget<input name="budget" type="number" min="40" max="2000" value="240" required></label>
+        <label>Temperature<input name="temperature" type="number" min=".1" max="500" step="any" value="80" required></label>
+        <label>Cooling<input name="cooling" type="number" min=".5" max=".999" step="any" value=".98" required></label>
+        <label>Population<input name="population" type="number" min="2" max="40" value="12" required></label>
+        <label>Mutation<input name="mutation" type="number" min="0" max="1" step="any" value=".25" required></label>
+        <button>Run search</button>
+        <button type="button" class="secondary" id="builder-compare">Compare all four</button>
+      </form>
+      <p id="start-note" class="caption"></p>
+      <p id="builder-status" role="status"></p>
+      <div id="builder-results" hidden>
+        <div id="best-maps"></div>
+        <div class="work-scroll" tabindex="0" id="builder-table"></div>
+      </div>
+    </section>
+    <section id="trap" class="field-note">
+      <p class="eyebrow">Design challenge</p><h3>Design a trap</h3>
+      <p>Can you make every swap fail on a tour that annealing can beat? Start with Local trap or place your own stops. Predict, then compare at the same budget.</p>
+      <div class="work-tools">
+        <label>My prediction<select id="trap-choice"><option value="">Choose…</option><option value="yes">Annealing escapes</option><option value="no">No escape</option></select></label>
+        <button id="test-trap">Test this map</button>
+        <button id="verify-trap" class="secondary">Check next 5 seeds at two budgets</button>
+      </div>
+      <p id="trap-result" role="status"></p>
+      <div class="work-scroll" id="transfer-table" tabindex="0"></div>
+    </section>
+    {% include "experiments.html" %}
+  </div>
+</div>
+<script type="application/json" id="trap-points">{{ problems.harbor.points | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', path='builder.js') }}"></script>{% endblock %}

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from .solvers import (
-    Frame, _descend, _order_crossover, _reverse, _swap, anneal, genetic_search, hill_climb, two_opt,
+    Frame, _descend, _order_crossover, _reverse, _start, _swap, anneal, genetic_search, hill_climb, two_opt,
 )
 
 
@@ -103,7 +103,7 @@ LESSONS = (
         "score a random tour\nwhile the budget remains:\n    score tours made by swapping two stops\n"
         "    if no scored swap improves the tour: stop\n    move to the shortest scored tour",
         {"improved": 4, "plateau": 3, "budget": 1},
-        hill_climb, (_swap, _descend), color="#2f68c8",
+        hill_climb, (_start, _swap, _descend), color="#2f68c8",
     ),
     Lesson(
         "simulated-annealing", "02", "Simulated annealing", "Sometimes go the long way",
@@ -163,7 +163,7 @@ LESSONS = (
         "    propose one random swap and score it\n    accept if Δ ≤ 0 or random() < exp(−Δ/T)\n"
         "    remember the new tour if it is the best yet\n    cool: T ← T × cooling factor",
         {"accepted": 3, "uphill": 3, "rejected": 3, "improved": 4},
-        anneal, (_swap,), color="#c4561a",
+        anneal, (_start, _swap), color="#c4561a",
     ),
     Lesson(
         "genetic-algorithms", "03", "Genetic algorithms", "Search with a population",
@@ -228,7 +228,7 @@ LESSONS = (
         "    choose parents by tournament\n    create children with order crossover and possible mutation\n"
         "    score each new child within the remaining budget",
         {"generation": 5},
-        genetic_search, (_swap, _order_crossover), color="#00957a",
+        genetic_search, (_start, _swap, _order_crossover), color="#00957a",
     ),
     Lesson(
         "two-opt", "04", "2-opt", "Change what counts as a neighbor",
@@ -297,7 +297,7 @@ LESSONS = (
         "score a random tour\nwhile the budget remains:\n    score tours made by reversing a run of stops\n"
         "    if no scored reversal improves the tour: stop\n    move to the shortest scored tour",
         {"improved": 4, "plateau": 3, "budget": 1},
-        two_opt, (_reverse, _descend), color="#d4a017",
+        two_opt, (_start, _reverse, _descend), color="#d4a017",
     ),
 )
 BY_SLUG = {lesson.slug: lesson for lesson in LESSONS}

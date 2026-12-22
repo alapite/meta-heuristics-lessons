@@ -177,3 +177,31 @@ snapshot. Evidence stays in memory for this page only.
 | `genetic-algorithms` | `parent-a`, `parent-b`, `crossover`, `mutation`, `repeat`, `replay.generation`, `replay.partial` |
 
 Next action: await owner direction. No Wave 3 implementation or deployment.
+
+## Wave 3 · 2026-12-22
+
+Owner authorized **E1, E2 and E3 only**. Clean feature branch at `0ae65fe`,
+26 baseline unit tests passing. Same verified local snapshot method and
+directory as Wave 2, beginning with `pre-E1.zip`. Stop before E4.
+
+### E1–E3 inline review
+
+- **E1** (`E1.zip`): `/api/custom-run`, shared solver dispatch and optional
+  initial routes. Verified sampling before substitution, equality of seeded
+  traces, GA slot zero, 4/10/11/16-stop boundaries, invalid data, null
+  benchmarks and safe validation messages.
+- **E2** (`E2.zip`): `/builder`, six templates and seeded random layouts,
+  synchronized map and table, browser library and versioned JSON. Keyboard
+  round trip reproduced four results. Checked invalid imports, duplicate
+  points, minimum size, 11-stop results and failed requests.
+- **E3** (`E3.zip`): `/api/experiments`, Comparison and builder sweeps,
+  paired curves, cost tables and five-seed trap transfer. Cooling factors
+  0.80/0.90/0.95/0.98/0.99/0.995 at T=80, budget 240, seeds 17–46:
+  Ridge medians 400.51/399.81/398.01/402.01/437.48/477.22, zero exact hits;
+  Harbor hits 16/16/16/18/20/11. Local HTTP measurement on port 8017:
+  0.173 s and 247,228 bytes for Ridge; 1.300 s and 257,508 bytes at the
+  360,000-evaluation cap (budget 2000). Single observations, not guarantees.
+
+Integrated checkout: 33 Python tests and 30 Chrome tests across all ten
+`tests/browser_*.py` scripts passed; checked 320px page widths and
+`git diff --check`. Local app on port 8000. Stop for owner review before E4.

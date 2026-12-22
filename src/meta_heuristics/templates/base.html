@@ -44,6 +44,7 @@
       <a href="{{ url_for('lesson_page', slug=item.slug) }}" style="--algo: var(--{{ item.slug }}, {{ item.color }})"{% if lesson and lesson.slug == item.slug %} aria-current="page"{% endif %}><i class="algo-dot" aria-hidden="true"></i><span>{{ item.number }}.</span> {{ item.title }}</a>
       {% endfor %}
       <a href="{{ url_for('comparison_page') }}"{% if page == "comparison" %} aria-current="page"{% endif %}><span>→</span> Compare</a>
+      <a href="{{ url_for('builder') }}"{% if page == "builder" %} aria-current="page"{% endif %}>Map builder</a>
     </nav>
     <label class="theme-picker" hidden>
       <span class="visually-hidden">Color scheme</span>

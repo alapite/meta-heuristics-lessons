@@ -1,0 +1,27 @@
+<section id="experiments" class="work-section" hidden>
+  <p class="eyebrow">Fieldwork / Controlled experiments</p>
+  <h2>Change one setting.</h2>
+  {% if page == "builder" %}
+  <p>Use the map, starting tour and search settings above. Each value gets the same sequence of seeds.</p>
+  {% else %}
+  <p>Does slower cooling always help? Compare median best distances on Ridge. Each setting gets the same seeds. For a different question, choose another search or <a href="/builder#experiments">use your own map</a>.</p>
+  {% endif %}
+  <form id="sweep" class="work-tools">
+    {% if page != "builder" %}
+    <label>Experiment map<select name="problem"><option value="ridge">Ridge</option><option value="harbor">Harbor</option></select></label>
+    <label>Experiment search<select name="algorithm">{% for item in lessons %}<option value="{{ item.slug }}" {% if item.slug == 'simulated-annealing' %}selected{% endif %}>{{ item.title }}</option>{% endfor %}</select></label>
+    <label>First seed<input name="seed" type="number" min="0" max="4294967295" required value="17"></label>
+    <label>Fixed budget<input name="budget" type="number" min="40" max="2000" required value="240"></label>
+    {% endif %}
+    <label>Vary<select name="variable"></select></label>
+    <label>Values · comma separated<input name="valuesList" required size="35"></label>
+    <label>Trials per value<input type="number" name="runs" min="1" max="30" required value="30"></label>
+    <label>Target distance (optional)<input type="number" step="any" name="target"></label>
+    <label>My prediction<input name="prediction" placeholder="Which value and why?" required maxlength="240" pattern=".*\S.*"></label>
+    <button>Run experiment</button>
+  </form>
+  <p class="caption" id="sweep-note"></p>
+  <p role="status" id="sweep-status"></p>
+  <div id="findings" hidden></div>
+  <button class="secondary" id="repeat" hidden>Repeat on Harbor</button>
+</section>

@@ -1,17 +1,21 @@
-"""Serve the field guide and run its Python solvers on preset maps."""
+"""Serve the field guide and run its Python solvers."""
 
 from inspect import getsource
 from pathlib import Path
-from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from .figures import build as figure_data
+from .experiments import Experiment, sweep
 from .highlight import highlight_python
 from .lessons import BY_SLUG, LESSONS
+from .problems import CustomRun, RunSettings, solve
 from .solvers import PROBLEMS, route_distance
 
 ROOT = Path(__file__).parent
@@ -23,32 +27,28 @@ ALGORITHMS = {lesson.slug: {"name": lesson.title, "color": lesson.color} for les
 ALGORITHM_LIST = [{"slug": slug, **details} for slug, details in ALGORITHMS.items()]
 
 
-class RunSettings(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-
-    algorithm: Literal["hill-climbing", "simulated-annealing", "genetic-algorithms", "two-opt"]
-    problem: Literal["harbor", "ridge"]
-    seed: int = Field(default=17, ge=0, le=2**32 - 1)
-    budget: int = Field(default=240, ge=40, le=2000)
-    temperature: float = Field(default=80, ge=0.1, le=500)
-    cooling: float = Field(default=0.98, ge=0.5, le=0.999)
-    population: int = Field(default=12, ge=2, le=40)
-    mutation: float = Field(default=0.25, ge=0, le=1)
-
-
 class SeedSettings(RunSettings):
     runs: int = Field(default=30, ge=1, le=60)
 
 
-def _solve(settings: RunSettings):
-    options = {}
-    if settings.algorithm == "simulated-annealing":
-        options = {"temperature": settings.temperature, "cooling": settings.cooling}
-    elif settings.algorithm == "genetic-algorithms":
-        options = {"population": settings.population, "mutation": settings.mutation}
-    return BY_SLUG[settings.algorithm].solve(
-        PROBLEMS[settings.problem].points, seed=settings.seed, budget=settings.budget, **options
-    )
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    if request.url.path not in {"/api/custom-run", "/api/experiments"}:
+        return await request_validation_exception_handler(request, exc)
+    # Do not reflect raw map data (including non-JSON NaN/Infinity) in errors.
+    details = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+    return JSONResponse({"detail": details}, status_code=422)
+
+
+@app.post("/api/experiments")
+def experiments(request: Experiment):
+    return sweep(request)
+
+
+@app.post("/api/custom-run")
+def custom_run(request: CustomRun):
+    problem = request.map.problem()
+    return {"problem": problem, "trace": solve(problem, request.settings, request.initial_route)}
 
 
 def _page(request: Request, name: str, **context):
@@ -84,9 +84,15 @@ def comparison_page(request: Request):
     return _page(request, "comparison.html", page="comparison")
 
 
+@app.get("/builder")
+def builder(request: Request):
+    return _page(request, "builder.html", page="builder")
+
+
 @app.post("/api/run")
 def run(settings: RunSettings):
-    return {"problem": PROBLEMS[settings.problem], "trace": _solve(settings)}
+    problem = PROBLEMS[settings.problem]
+    return {"problem": problem, "trace": solve(problem, settings)}
 
 
 @app.post("/api/seeds")
@@ -103,7 +109,7 @@ def seeds(settings: SeedSettings):
     for slug in ALGORITHMS:
         base = settings.model_dump(exclude={"runs"}) if slug == settings.algorithm else shared
         results[slug] = [
-            _solve(RunSettings(**(base | {"algorithm": slug, "seed": seed})))[-1].best_distance
+            solve(PROBLEMS[settings.problem], RunSettings(**(base | {"algorithm": slug, "seed": seed})))[-1].best_distance
             for seed in seeds
         ]
     return {"problem": PROBLEMS[settings.problem], "seeds": seeds, "results": results}

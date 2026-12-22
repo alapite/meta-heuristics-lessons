@@ -51,6 +51,38 @@ lab:
 Both maps have an exact optimum, computed with Held–Karp dynamic programming
 (`exact_optimum` in `solvers.py`).
 
+### Build a map and run experiments
+
+Open [Map builder](http://127.0.0.1:8000/builder). Start from a template,
+generate a seeded layout or clear the canvas. Add, drag and Shift-click to
+delete stops, or edit the coordinate table using the keyboard. Use 4–16
+distinct points with coordinates from 5 to 95. The depot is always stop 0.
+Reorder rows for a fixed start; in genetic search this replaces the first
+sampled individual, which may not be the best in the population.
+
+**Compare all four** uses the same map, seed and budget. Custom maps with
+up to ten stops have an exact benchmark; larger ones show the best observed
+distance. Try **Design a trap**, then check the next five seeds at two budgets.
+Save maps in this browser or export version 1 JSON (64 KiB import limit).
+If storage fails, export before leaving. The server processes maps without
+saving them.
+
+In [Controlled experiments](http://127.0.0.1:8000/comparison#experiments),
+predict whether slower cooling helps, run the Ridge sweep and repeat on
+Harbor. Compare medians and exact hits. Select a seed to compare curves;
+expand the table for sampled coordinates and costs. The builder offers
+the same experiments using your map and settings.
+
+`POST /api/custom-run` accepts `{map: {name, points}, settings, initial_route?}`.
+Use the exported map without `version`. `POST /api/experiments` accepts
+`{base, variable, values, runs, target?}` where `base` is a custom request
+or preset `/api/run` settings. Supply 2–6 distinct values and 1–30 trials.
+The target uses the first reported frame at or below that distance, before
+sampling to at most 50 curve points. Hill-climbing `restarts` means total
+starts (1–5) with seeded shuffles. Each gets an equal budget share, remainder
+first; unused evaluations expire. Start `k` uses trial seed + `k × runs`,
+counting from zero.
+
 ### Interactive tutorials
 
 Each lesson has a **Start interactive tutorial** link near its title. These
