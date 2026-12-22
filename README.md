@@ -29,8 +29,8 @@ lab:
 - **Edge weights** shows distances on the tour, including the return to the
   depot. Choose **All edges** (Harbor default), **Changed edges only** (Ridge
   default) or **Off**. Practice previews total the removed and added edges
-  before rounding. In the illustrated examples, expand **Edge distances** for
-  a text list.
+  before rounding. Static illustrations offer **On** and **Off**. Expand
+  **Edge distances** for a text list.
 - The chart plots the best distance against evaluations, plus the current
   distance (annealing) or population mean (genetic algorithms), with the exact
   optimum as a dashed line. Hover to inspect a frame; click to jump to it.

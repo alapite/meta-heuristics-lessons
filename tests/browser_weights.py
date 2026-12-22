@@ -26,8 +26,14 @@ class EdgeWeights(Pilot):
         expect(panel.locator(".weight text")).to_have_text(expected)
         first = page.locator(".concept-figure").first
         self.assert_labels(first.locator(".fig-map").first, 8)
-        first.get_by_role("combobox", name="Edge weights").select_option("off")
+        for selector in page.locator(".concept-figure .weight-control select").all():
+            expect(selector.locator("option")).to_have_text(["On", "Off"])
+        toggle = first.get_by_role("combobox", name="Edge weights")
+        toggle.select_option(label="Off")
         expect(first.locator(".weight")).to_have_count(0)
+        toggle.select_option(label="On")
+        expect(first.locator(".weight")).to_have_count(16)
+        expect(control.locator("option")).to_have_text(["All edges", "Changed edges only", "Off"])
         control.select_option("changed")
         page.locator("#mode").select_option("predict")
         page.locator("#next").click()

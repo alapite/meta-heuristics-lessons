@@ -73,12 +73,12 @@ function annotate({map, points, route, added = [], removed = []}, mode) {
 
 // One control per diagram (including paired before/after maps). Keep the
 // learner's choice while frames change, independently for each map size.
-export function weightControl(container) {
+export function weightControl(container, {interactive = true} = {}) {
   const label = document.createElement("label");
   label.className = "weight-control";
   label.innerHTML = `Edge weights <select>
-    <option value="all">All edges</option>
-    <option value="changed">Changed edges only</option>
+    <option value="all">${interactive ? "All edges" : "On"}</option>
+    ${interactive ? '<option value="changed">Changed edges only</option>' : ""}
     <option value="off">Off</option>
   </select>`;
   const caption = container.querySelector(":scope > figcaption:first-child");
@@ -88,7 +88,7 @@ export function weightControl(container) {
   const preferences = new Map();
   return tours => {
     const count = tours[0].points.length;
-    select.value = preferences.get(count) ?? (count > 8 ? "changed" : "all");
+    select.value = preferences.get(count) ?? (interactive && count > 8 ? "changed" : "all");
     const render = () => {
       for (const tour of tours) annotate(tour, select.value);
     };
@@ -114,7 +114,7 @@ export function setupFigureWeights() {
       describeEdges(list, points, route, added, removed);
       return {map, points, route, added, removed};
     });
-    weightControl(figure)(tours);
+    weightControl(figure, {interactive: false})(tours);
   }
 }
 
