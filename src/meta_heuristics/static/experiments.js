@@ -1,4 +1,5 @@
 import {algorithms, byId, dataTable, describeError, format, linear, median, postJSON, svg} from "./charts.js";
+import {searchPlayer} from "./search-player.js";
 
 const choices = {
   "simulated-annealing": ["cooling", "temperature"],
@@ -100,7 +101,7 @@ function present({variants, variable, problem, target}, prediction, harbor) {
   const findings = byId("findings");
   const previous = findings.firstElementChild;
   findings.replaceChildren(root);
-  if (previous && !findings.hidden) {
+  if (previous) {
     const history = document.createElement("details");
     const summary = document.createElement("summary");
     summary.textContent = `Compare with previous result · ${previous.querySelector("h3").textContent}`;
@@ -113,7 +114,13 @@ function present({variants, variable, problem, target}, prediction, harbor) {
 export function setupExperiments(custom) {
   const form = byId("sweep"), f = form.elements, repeat = byId("repeat"), status = byId("sweep-status");
   const search = custom ? byId("builder-settings").elements.algorithm : f.algorithm;
-  let version = 0, current;
+  const panel = byId("paired-replay"), seed = byId("paired-seed"), findings = byId("findings");
+  let version = 0, current, stopPlayback, playbackId = 0;
+  function cancel() {
+    playbackId++;
+    stopPlayback?.();
+    panel.hidden = true;
+  }
   function suggest() {
     const key = f.variable.value;
     f.valuesList.value = examples[key];
@@ -130,10 +137,16 @@ export function setupExperiments(custom) {
   configure();
   search.addEventListener("change", configure);
   f.variable.onchange = suggest;
-  form.oninput = () => { version++; status.textContent = ""; repeat.hidden = true; };
+  form.oninput = () => {
+    version++;
+    cancel();
+    status.textContent = "";
+    repeat.hidden = true;
+  };
   byId("builder")?.addEventListener("mapchange", () => {
     form.oninput();
     byId("findings").hidden = true;
+    findings.replaceChildren();
     if (current !== search.value) configure();
   });
   form.onsubmit = async event => {
@@ -146,13 +159,50 @@ export function setupExperiments(custom) {
       if (!values.every(Number.isFinite)) throw Error("Enter numbers separated by commas.");
       status.textContent = "Running paired trials…";
       const prediction = f.prediction.value;
-      const result = await postJSON("/api/experiments", {base, variable: f.variable.value, values,
-        runs: +f.runs.value, target: f.target.value ? +f.target.value : null});
+      const batch = {base, variable: f.variable.value, values, runs: +f.runs.value,
+        target: f.target.value ? +f.target.value : null};
+      const result = await postJSON("/api/experiments", batch);
       if (id !== version) return;
-      present(result, prediction, base.problem === "harbor");
-      status.textContent = "Trial complete. These results describe this sample only.";
-      repeat.hidden = Boolean(custom);
-      repeat.textContent = base.problem === "ridge" ? "Repeat on Harbor" : "Repeat on Ridge";
+      cancel();
+      const {settings, runs} = result.variants[0];
+      const slug = settings.algorithm;
+      seed.replaceChildren(...runs.map((run, i) => new Option(run.seed, i)));
+      byId("paired-note").textContent = `${result.problem.name} · ${algorithms[slug].name} · `
+        + (slug === "simulated-annealing" ? "Watch T fall. A longer move can leave the best unchanged." :
+          "Each setting uses the same trial seed.");
+      let published = false;
+      function reveal(done) {
+        if (done && !published) {
+          present(result, prediction, base.problem === "harbor");
+          published = true;
+        }
+        findings.hidden = !done;
+        repeat.hidden = !done || Boolean(custom);
+        repeat.textContent = base.problem === "ridge" ? "Repeat on Harbor" : "Repeat on Ridge";
+        status.textContent = done ? "Trial complete. These results describe this sample only." :
+          `Watching seed ${runs[+seed.value].seed}. Finish playback for the full ${runs.length}-trial comparison.`;
+      }
+      async function watch() {
+        const token = ++playbackId;
+        stopPlayback?.();
+        panel.hidden = true;
+        status.textContent = "Preparing paired routes…";
+        try {
+          const tracks = await postJSON("/api/experiments/replay", {...batch, trial_index: +seed.value});
+          if (id !== version || token !== playbackId) return;
+          panel.hidden = false;
+          stopPlayback = searchPlayer(byId("paired-player"), result.problem.points, tracks.map(track => ({
+            ...track, slug, color: algorithms[slug].color, title: `${label(batch.variable)} · ${track.value}`,
+          })), reveal);
+        } catch (error) {
+          if (id !== version || token !== playbackId) return;
+          cancel();
+          reveal(true);
+          status.textContent = `Playback unavailable: ${describeError(error)} Showing completed trials.`;
+        }
+      }
+      seed.onchange = watch;
+      await watch();
     } catch (error) { if (id === version) status.textContent = describeError(error); }
   };
   repeat.onclick = () => {

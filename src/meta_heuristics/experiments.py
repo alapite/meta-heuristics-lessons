@@ -1,5 +1,6 @@
 """Paired sweeps. Keep only reported best-so-far samples, not full traces."""
 
+from dataclasses import replace
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -53,9 +54,9 @@ class Experiment(BaseModel):
         return self
 
 
-def trial(problem, settings, route, starts, stride, target):
+def trial(problem, settings, route, starts, stride, target, playback=None):
     share, remainder = divmod(settings.budget, starts)
-    best, used, hit = float("inf"), 0, None
+    best, used, hit, best_route = float("inf"), 0, None, None
     history, costs = [], []
     for k in range(starts):
         budget = share + (k < remainder)
@@ -63,8 +64,17 @@ def trial(problem, settings, route, starts, stride, target):
         trace = (solve(problem, settings, route) if starts == 1 else
                  hill_climb(problem.points, seed=seed, budget=budget))
         for frame in trace:
-            best = min(best, frame.best_distance)
+            if frame.best_distance < best:
+                best, best_route = frame.best_distance, frame.best_route
             step = used + frame.evaluations
+            if playback is not None:
+                event = frame.event
+                if k and event == "start":
+                    event = f"Restart · seed {seed}"
+                elif event == "improved" and frame.best_distance > best:
+                    event = "Local improvement"
+                playback.append(replace(frame, evaluations=step, best_distance=best,
+                                        best_route=best_route, event=event))
             history.append((step, best))
             if hit is None and target is not None and best <= target:
                 hit = step
@@ -74,6 +84,31 @@ def trial(problem, settings, route, starts, stride, target):
         history = [history[i * (len(history) - 1) // 49] for i in range(50)]
     return dict(seed=settings.seed, best_distance=best, evaluations=used, curve=history,
                 first_target_evaluation=hit, starts=costs, event=trace[-1].event)
+
+
+class Replay(Experiment):
+    trial_index: int = Field(ge=0, lt=30)
+
+    @model_validator(mode="after")
+    def check_index(self) -> Self:
+        if self.trial_index >= self.runs:
+            raise ValueError("Select a seed in the experiment.")
+        return self
+
+
+def replay(batch: Replay):
+    """Reproduce only the selected paired seed, keeping batch responses compact."""
+    base = batch.base
+    problem = (base.map.problem() if isinstance(base, CustomRun) else PROBLEMS[base.problem])
+    tracks = []
+    for value in batch.values:
+        settings = batch.variant(value)
+        settings.seed += batch.trial_index
+        frames = []
+        trial(problem, settings, getattr(base, "initial_route", None),
+              value if batch.variable == "restarts" else 1, batch.runs, None, frames)
+        tracks.append(dict(value=value, trace=frames))
+    return tracks
 
 
 def sweep(batch: Experiment):

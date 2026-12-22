@@ -12,7 +12,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import Field
 
 from .figures import build as figure_data
-from .experiments import Experiment, sweep
+from .experiments import Experiment, Replay, replay, sweep
 from .highlight import highlight_python
 from .lessons import BY_SLUG, LESSONS
 from .problems import CustomRun, RunSettings, solve
@@ -33,7 +33,7 @@ class SeedSettings(RunSettings):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
-    if request.url.path not in {"/api/custom-run", "/api/experiments"}:
+    if request.url.path not in {"/api/custom-run", "/api/experiments", "/api/experiments/replay"}:
         return await request_validation_exception_handler(request, exc)
     # Do not reflect raw map data (including non-JSON NaN/Infinity) in errors.
     details = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
@@ -43,6 +43,11 @@ async def validation_error(request: Request, exc: RequestValidationError):
 @app.post("/api/experiments")
 def experiments(request: Experiment):
     return sweep(request)
+
+
+@app.post("/api/experiments/replay")
+def experiment_replay(request: Replay):
+    return replay(request)
 
 
 @app.post("/api/custom-run")

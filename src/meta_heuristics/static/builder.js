@@ -1,4 +1,5 @@
 import {algorithms, byId, dataTable, describeError, drawTour, format, pointerPosition, postJSON, svg} from "./charts.js";
+import {searchPlayer} from "./search-player.js";
 import {readMap, template, validateFile, validatePoints} from "./maps.js";
 import {weightControl} from "./weights.js";
 import {distance} from "./practice/route.js";
@@ -31,7 +32,9 @@ function base() {
   return body;
 }
 
+let stopPlayback;
 function invalidate() {
+  stopPlayback?.();
   revision++;
   request++;
   byId("builder-results").hidden = true;
@@ -281,20 +284,12 @@ byId("import-map").onchange = async event => {
   } catch (error) { storageNote.textContent = error.message; }
 };
 
-function showRuns(runs) {
+function showRuns(runs, reveal) {
   const maps = byId("best-maps");
   maps.replaceChildren();
   const {optimum, points} = runs[0].problem;
   const rows = runs.map(({trace, slug}) => {
     const end = trace.at(-1);
-    const figure = document.createElement("figure");
-    const title = `${algorithms[slug].name} · ${format(end.best_distance)}`;
-    const map = svg("svg", {viewBox: "0 0 100 100", role: "img", "aria-label": title});
-    drawTour(map, points, end.best_route, {color: algorithms[slug].color});
-    const caption = document.createElement("figcaption");
-    caption.textContent = title;
-    figure.append(map, caption);
-    maps.append(figure);
     return [algorithms[slug].name, end.evaluations, format(end.distance), format(end.best_distance), order(end.best_route)];
   });
   const best = Math.min(...runs.map(r => r.trace.at(-1).best_distance));
@@ -302,6 +297,13 @@ function showRuns(runs) {
     + (optimum == null ? "" : ` · Exact optimum ${format(optimum)}`),
   ["Search", "Evaluations", "Current", "Best", "Best tour"], rows));
   byId("builder-results").hidden = false;
+  stopPlayback?.();
+  stopPlayback = searchPlayer(maps, points, runs.map(r => ({
+    ...r, title: algorithms[r.slug].name, color: algorithms[r.slug].color,
+  })), done => {
+    byId("builder-table").hidden = !done;
+    reveal(done);
+  });
 }
 
 async function run(kind) {
@@ -318,17 +320,20 @@ async function run(kind) {
       slug, ...await postJSON("/api/custom-run", {...body, settings: {...body.settings, algorithm: slug}}),
     })));
     if (id !== request) return;
-    showRuns(runs);
-    status.textContent = `Seed ${body.settings.seed} · ${body.settings.budget} evaluations available per search.`;
+    const summary = `Seed ${body.settings.seed} · ${body.settings.budget} evaluations available per search.`;
+    let verdict = summary;
     if (kind === "trap") {
       const [hill, anneal] = runs.map(r => r.trace.at(-1));
       const plateau = hill.event === "plateau";
       const escaped = plateau && anneal.best_distance < hill.best_distance - 1e-9;
-      status.textContent = !plateau ? "Budget ended before a swap-local optimum was proved. Try a higher budget." :
+      verdict = !plateau ? "Budget ended before a swap-local optimum was proved. Try a higher budget." :
         `${(prediction === "yes") === escaped ? "Correct." : "Check your prediction."} Hill climbing stopped at `
         + `${format(hill.best_distance)}. Annealing’s best was ${format(anneal.best_distance)}. `
         + (escaped ? "Trap found on this seed." : "No escape this time. Try moving a stop.");
     }
+    showRuns(runs, done => {
+      if (id === request) status.textContent = done ? verdict : summary;
+    });
   } catch (error) { if (id === request) status.textContent = describeError(error); }
 }
 form.onsubmit = event => { event.preventDefault(); run("one"); };

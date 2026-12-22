@@ -3,7 +3,7 @@ from statistics import median
 
 from pydantic import ValidationError
 
-from meta_heuristics.experiments import Experiment, sweep
+from meta_heuristics.experiments import Experiment, Replay, replay, sweep
 from meta_heuristics.solvers import PROBLEMS, anneal, hill_climb
 
 
@@ -42,6 +42,11 @@ class Experiments(unittest.TestCase):
         self.assertEqual(run["evaluations"], sum(f.evaluations for f in ends))
         self.assertEqual(run["best_distance"], min(f.best_distance for f in ends))
         self.assertEqual([s["budget"] for s in run["starts"]], [41, 40, 40])
+        frames = replay(Replay(**batch.model_dump(), trial_index=1))[1]["trace"]
+        self.assertEqual(frames[-1].evaluations, run["evaluations"])
+        self.assertEqual(frames[-1].best_distance, run["best_distance"])
+        self.assertTrue(all(b.evaluations > a.evaluations and b.best_distance <= a.best_distance
+                            for a, b in zip(frames, frames[1:])))
 
     def test_invalid(self):
         for change in [dict(values=[.8,.8]), dict(values=[.9,1]), dict(variable="mutation"),

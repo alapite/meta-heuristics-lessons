@@ -5,6 +5,28 @@ from browser_practice import Pilot, expect, harness
 
 
 class Builder(Pilot):
+    def test_sweep_playback(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        p.goto(harness.BASE + "/builder")
+        p.locator("#builder-settings button").first.click()
+        player = p.locator("#best-maps")
+        expect(player.locator(".play")).to_have_text("Play")
+        expect(p.locator("#builder-table")).to_be_hidden()
+        initial = player.locator(".tour-line").get_attribute("points")
+        player.locator(".step").click()
+        expect(player.locator(".decision")).to_contain_text("Test swap")
+        self.assertNotEqual(initial, player.locator(".tour-line").get_attribute("points"))
+        player.locator(".back").click()
+        expect(player.locator(".tour-line")).to_have_attribute("points", initial)
+        player.locator(".skip-end").click()
+        expect(p.locator("#builder-table")).to_be_visible()
+        player.locator(".play").click()
+        expect(player.locator(".play")).to_have_text("Pause")
+        expect(p.locator("#builder-table")).to_be_hidden()
+        p.locator("#clear").click()
+        expect(player).to_be_hidden()
+
     def test_roundtrip(self):
         p = self.page
         p.goto(harness.BASE + "/builder")
@@ -23,6 +45,7 @@ class Builder(Pilot):
         expect(p.locator("#map-caption")).to_contain_text("0 → 2 → 1")
         press("#builder-compare")
         expect(p.locator("#best-maps figure")).to_have_count(4)
+        press("#best-maps .skip-end")
         before = p.locator("#builder-table").inner_text()
         with p.expect_download() as download:
             press("#export-map")
@@ -32,6 +55,7 @@ class Builder(Pilot):
         expect(p.get_by_label("X stop 1")).to_have_value("80")
         press("#builder-compare")
         expect(p.locator("#builder-results")).to_be_visible()
+        press("#best-maps .skip-end")
         self.assertEqual(before, p.locator("#builder-table").inner_text())
         upload.set_input_files({"name":"bad.json", "mimeType":"application/json", "buffer":b"{}"})
         expect(p.locator("#storage-note")).to_contain_text("version")
@@ -50,6 +74,7 @@ class Builder(Pilot):
         p.reload()
         p.locator("#load-map").click()
         p.locator("#builder-compare").click()
+        p.locator("#best-maps .skip-end").click()
         expect(p.locator("#builder-table")).to_contain_text("Eleven")
         self.assertNotRegex(p.locator("#builder-results").inner_text(), "NaN|optimum|%")
         p.route("**/api/custom-run", lambda r: r.abort())

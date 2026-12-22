@@ -60,7 +60,12 @@ distinct points with coordinates from 5 to 95. The depot is always stop 0.
 Reorder rows for a fixed start; in genetic search this replaces the first
 sampled individual, which may not be the best in the population.
 
-**Compare all four** uses the same map, seed and budget. Custom maps with
+**Compare all four** plays the searches together on the same evaluation
+timeline. Pause, step, scrub or replay; switch from **Current** to **Best
+so far** to see the shortest route found. During a sweep, the current view
+previews tested edits while **Now** reports the committed distance. Choose
+**Show results** to skip ahead. Playback starts paused with reduced motion.
+Custom maps with
 up to ten stops have an exact benchmark; larger ones show the best observed
 distance. Try **Design a trap**, then check the next five seeds at two budgets.
 Save maps in this browser or export version 1 JSON (64 KiB import limit).
@@ -69,7 +74,9 @@ saving them.
 
 In [Controlled experiments](http://127.0.0.1:8000/comparison#experiments),
 predict whether slower cooling helps, run the Ridge sweep and repeat on
-Harbor. Compare medians and exact hits. Select a seed to compare curves;
+Harbor. Watch one paired seed across settings before comparing medians and
+exact hits for the whole batch. Change **Watch paired seed** to replay
+another trial. Select a seed to compare curves;
 expand the table for sampled coordinates and costs. The builder offers
 the same experiments using your map and settings.
 

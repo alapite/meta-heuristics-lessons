@@ -195,9 +195,32 @@ button.secondary { background: transparent; color: var(--ink); }
 .work-section, .file-tools { border-block-start: 1px solid var(--ink); margin-top: 1.8rem; padding-block: 1.4rem; }
 .work-section h2 { margin-block: .5rem; }
 .file-tools { background: var(--panel); padding-inline: 1rem; }
-#best-maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .8rem; margin-top: 1rem; }
-#best-maps figure { padding: .65rem; background: var(--panel); max-width: 24rem; }
-#best-maps svg { display: block; width: 100%; }
+.search-player { scroll-margin-top: 1rem; margin-block: 1rem; }
+.search-player .play { min-width: 6rem; }
+.search-player .readout, .search-player .decision { white-space: pre-line; }
+.search-player .timeline { display: flex; align-items: center; gap: 1rem; font: .8rem var(--mono); }
+.timeline input { flex: 1; min-width: 0; accent-color: var(--accent); height: 32px; }
+.race-maps { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .8rem; margin-top: .7rem; }
+.race-maps figure { margin: 0; padding: .65rem; background: var(--panel); border-top: 3px solid var(--track); font: .76rem/1.5 var(--mono); }
+.race-maps figure:only-child { max-width: 28rem; margin-inline: auto; width: 100%; }
+.race-maps figcaption { font: bold 1.1rem var(--serif); margin-bottom: .35rem; }
+.race-maps svg { display: block; width: 100%; color: var(--track); }
+.race-maps .trial-map { max-height: 35vh; margin: .45rem auto; background: var(--paper); }
+.race-maps .trend { height: 2rem; border-bottom: 1px solid var(--line); }
+.race-maps .decision { min-height: 3.4em; padding-top: .4em; }
+.race-maps:has(figure:nth-child(5)) { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.race-maps:has(figure:nth-child(5)) figure {
+  display: grid; grid-template-columns: minmax(0, 1fr) 8rem; gap: .25rem .65rem;
+  grid-template-rows: auto auto 1fr auto; align-items: center;
+}
+.race-maps:has(figure:nth-child(5)) .trial-map { grid-area: 1 / 1 / 5 / 2; max-height: 26vh; margin: 0; }
+.race-maps:has(figure:nth-child(5)) figcaption { font-size: .98rem; margin: 0; }
+.race-maps:has(figure:nth-child(5)) .trend { grid-row: 4; grid-column: 2; }
+.race-maps:has(figure:nth-child(5)) .decision { min-height: 5em; }
+@media (max-width: 800px) {
+  .race-maps:has(figure:nth-child(5)) { grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+  .race-maps:has(figure:nth-child(5)) figure { display: block; }
+}
 #builder :is([role=status], caption) { overflow-wrap: anywhere; }
 @media (max-width: 950px) {
   .desk { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
