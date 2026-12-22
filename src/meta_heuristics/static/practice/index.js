@@ -42,12 +42,14 @@ export function setupPractice(suspend, completed = () => {}) {
   panel.onkeydown = event => { if (event.key === "Escape") close(); };
   for (const button of document.querySelectorAll("[data-practice]")) {
     button.hidden = false;
-    button.onclick = () => {
+    button.onclick = event => {
+      event.preventDefault();
       suspend(true);
       trigger = button;
       panel.hidden = false;
       panel.focus();
       load();
+      panel.scrollIntoView({block: "start"});
     };
   }
 }

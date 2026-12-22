@@ -44,7 +44,8 @@ Both maps have an exact optimum, computed with Held–Karp dynamic programming
 ### Hill climbing pilot
 
 Open [Hill climbing](http://127.0.0.1:8000/lessons/hill-climbing) and choose
-**Try a move** under **What counts as a neighbor?** Use the two stop menus
+**Start interactive tutorial** at the top of the lesson or **Try a move**
+under **What counts as a neighbor?** Use the two stop menus
 or tap the map, then **Try** to inspect the changes and **Apply** to keep them.
 Explore the other path before returning to the algorithm. **Free exploration**
 lets you edit without a target. Both use fixed Harbor data, seed 17, outside

@@ -8,6 +8,9 @@
     <p class="eyebrow"><span class="algo-dot"></span> The route finding series / {{ lesson.number }}</p>
     <h1>{{ lesson.title }}</h1>
     <p class="lede">{{ lesson.subtitle }}. {{ lesson.summary }}</p>
+    {% if lesson.slug == "hill-climbing" %}
+    <a class="button tutorial-start" href="#practice" data-practice="start" hidden>Start interactive tutorial ↓</a>
+    {% endif %}
     <a class="lesson-jump" href="#lab">Jump to the route lab ↓</a>
   </header>
   <div class="reading-grid">

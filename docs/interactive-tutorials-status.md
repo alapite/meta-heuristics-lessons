@@ -97,3 +97,11 @@ Recommendation: hold expansion pending evidence. Proceed if at least two
 independently explain all three ideas; revise for recurring confusion or
 barriers; reconsider if the interaction obstructs learning. Record the
 owner's dated decision and exact next authorized scope before further work.
+
+## Discoverability follow-up · 2026-12-22
+
+Owner authorized creating `feature/interactive-tutorials-pilot`, committing
+the integrated pilot (`7cdcadb`), then adding a header link. **Start
+interactive tutorial** opens the existing activity directly. Confirmed desktop
+placement beside the lab link and mobile keyboard activation and focus return
+in Chrome (`browser_hill.py`: 3 passed). Learner evaluation remains pending.

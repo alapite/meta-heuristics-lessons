@@ -4,6 +4,16 @@ from browser_practice import Pilot, expect
 
 
 class Discovery(Pilot):
+    def test_header_link(self):
+        self.open()
+        link = self.page.get_by_role("link", name="Start interactive tutorial")
+        expect(link).to_be_in_viewport()
+        link.press("Enter")
+        expect(self.panel.get_by_role("heading")).to_be_in_viewport()
+        expect(self.panel).to_contain_text("Find any swap")
+        self.press("Close")
+        expect(link).to_be_focused()
+
     def press(self, name):
         self.button(name).press("Enter")
 
