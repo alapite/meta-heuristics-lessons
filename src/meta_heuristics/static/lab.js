@@ -4,6 +4,8 @@ import {
 } from "./charts.js";
 import {explain, setupPrediction} from "./learning.js";
 import {frameTables, historyTables} from "./records.js";
+import {setupPractice} from "./practice/index.js";
+import {ask, buildQuestion} from "./practice/checkpoints.js";
 
 const form = byId("lab-form");
 const algorithm = form.dataset.algorithm;
@@ -334,7 +336,7 @@ function drawNeighborhood(frame) {
       + `${total} ${edit.noun}s around this tour.`;
   } else if (frame.event === "improved") {
     const taken = cells.find(([a, b]) => a === moveA && b === moveB);
-    note.textContent = `${better} of ${cells.length} ${edit.noun}s were shorter. The search took the best one, `
+    note.textContent = `${better} of ${cells.length} tested ${edit.noun}s were shorter. The search took the best tested move, `
       + `${edit.describe(moveA, moveB)}, saving ${format(-taken[2])}.`;
   } else if (frame.event === "plateau") {
     note.textContent = `None of the ${cells.length} ${edit.noun}s is shorter, so this tour is a local optimum `
@@ -452,24 +454,65 @@ function pause() {
   byId("play").textContent = "Play";
 }
 
+const mode = byId("mode");
+const seen = new Set();
+let pending = null;
+let practicing = false;
+let loading = false;
+
+function dismiss() {
+  if (!pending) return;
+  pending();
+  pending = null;
+  byId("lab").classList.remove("asking");
+}
+
 function seek(position) {
   pause();
+  dismiss();
   index = Math.max(0, Math.min(run.trace.length - 1, position));
   render();
 }
 
+function restart() {
+  seek(0);
+  seen.clear();
+}
+
+function forward(auto = false) {
+  if (pending || practicing || loading || index >= run.trace.length - 1) return;
+  const target = index + 1;
+  const question = mode && mode.value !== "watch" && !comparisons && buildQuestion({
+    previous: run.trace[index], next: run.trace[target], settings: JSON.parse(lastSettings),
+    index: target, isLast: target === run.trace.length - 1, seen,
+  });
+  if (question) {
+    pause();
+    seen.add(target);
+    byId("records").open = false;
+    byId("chart-tooltip").hidden = true;
+    byId("lab").classList.add("asking");
+    pending = ask(byId("decision"), question, mode.value === "challenge", () => {
+      if (!pending || practicing) return;
+      seek(target);
+      byId("lab").focus({preventScroll: true});
+    });
+    return;
+  }
+  if (!auto || target === run.trace.length - 1) pause();
+  index = target;
+  render();
+}
+
 function play() {
+  if (pending || practicing || loading) return;
   if (timer !== null) {
     pause();
     return;
   }
-  if (index === run.trace.length - 1) seek(0);
+  if (index === run.trace.length - 1) restart();
   byId("play").textContent = "Pause";
-  timer = setInterval(() => {
-    index += 1;
-    render();
-    if (index === run.trace.length - 1) pause();
-  }, Number(byId("speed").value));
+  timer = setInterval(() => forward(true), Number(byId("speed").value));
 }
 
 // ---------- Running searches ----------
@@ -478,10 +521,14 @@ function setBusy(busy) {
   for (const button of form.querySelectorAll("button")) button.disabled = busy;
 }
 
-async function start(compare = false) {
-  if (form.querySelector('[type="submit"]').disabled || !form.reportValidity()) return;
+let requestId = 0;
+async function start(compare = false, replace = false) {
+  if ((!replace && form.querySelector('[type="submit"]').disabled) || !form.reportValidity()) return;
+  const request = ++requestId;
+  loading = true;
   const settings = readSettings();
   pause();
+  dismiss();
   setBusy(true);
   byId("lab-error").hidden = true;
   byId("run-status").textContent = "Running Python search…";
@@ -490,6 +537,7 @@ async function start(compare = false) {
     const results = await Promise.all(slugs.map(async (slug) => [
       slug, await postJSON("/api/run", {...settings, algorithm: slug}),
     ]));
+    if (request !== requestId) return;
     run = results.find(([slug]) => slug === algorithm)[1];
     comparisons = compare ? results : undefined;
     lastSettings = JSON.stringify(settings);
@@ -500,18 +548,25 @@ async function start(compare = false) {
     drawLegend();
     drawMultiples();
     if (byId("records").open) historyTables(comparisons ?? [[algorithm, run]], events, true);
-    seek(0);
+    restart();
+    return true;
   } catch (error) {
+    if (request !== requestId) return;
     byId("lab-error").textContent = describeError(error);
     byId("lab-error").hidden = false;
     byId("run-status").textContent = run ? "Showing the last successful run." : "No run loaded.";
   } finally {
-    setBusy(false);
+    if (request === requestId) {
+      loading = false;
+      setBusy(false);
+    }
   }
 }
 
 async function runSeeds() {
   if (!form.reportValidity()) return;
+  pause();
+  dismiss();
   const settings = readSettings();
   setBusy(true);
   byId("lab-error").hidden = true;
@@ -541,9 +596,9 @@ let returnTo = null;
 
 async function showExampleFrame(button) {
   const position = Number(button.dataset.frame);
-  if (lastSettings !== defaults || comparisons) {
+  if (loading || lastSettings !== defaults || comparisons) {
     form.reset();
-    await start();
+    if (!await start(false, true)) return;
   }
   if (!run) return;
   seek(position < 0 ? run.trace.length + position : position);
@@ -578,7 +633,7 @@ byId("compare").addEventListener("click", () => { hideReturn(); start(true); });
 byId("run-seeds").addEventListener("click", runSeeds);
 byId("show-best").addEventListener("change", () => drawMap(run.trace[index]));
 byId("previous").addEventListener("click", () => seek(index - 1));
-byId("next").addEventListener("click", () => seek(index + 1));
+byId("next").addEventListener("click", () => forward());
 byId("end").addEventListener("click", () => seek(run.trace.length - 1));
 byId("frame").addEventListener("input", (event) => seek(Number(event.target.value)));
 byId("play").addEventListener("click", play);
@@ -614,9 +669,26 @@ addEventListener("popstate", () => {
   if (returnTo) returnToExample();
 });
 setupPrediction(algorithm);
+if (mode) {
+  byId("decision-controls").hidden = false;
+  mode.onchange = () => {
+    pause();
+    dismiss();
+  };
+  byId("restart").onclick = restart;
+  setupPractice(open => {
+    pause();
+    practicing = open;
+    byId("suspended").hidden = !open;
+    byId("decision").hidden = open || !pending;
+  }, target => {
+    if (lastSettings === defaults && !comparisons) seen.add(target);
+  });
+}
 byId("records").ontoggle = () => {
   if (!byId("records").open || !run) return;
   pause();
+  dismiss();
   frameTables(run, index, algorithm);
   historyTables(comparisons ?? [[algorithm, run]], events, true);
 };
@@ -625,13 +697,13 @@ byId("guided").onchange = () => {
   pause();
   byId("guide").hidden = !byId("guided").checked;
 };
-byId("advance").onclick = () => seek((index + 1) % run.trace.length);
+byId("advance").onclick = () => index === run.trace.length - 1 ? restart() : forward();
 byId("lab").addEventListener("keydown", (event) => {
   if (!run || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.target !== byId("lab")) return;
   const actions = {
     ArrowLeft: () => seek(index - 1),
-    ArrowRight: () => seek(index + 1),
+    ArrowRight: () => forward(),
     Home: () => seek(0),
     End: () => seek(run.trace.length - 1),
     " ": play,

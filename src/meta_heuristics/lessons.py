@@ -60,6 +60,7 @@ LESSONS = (
                     "Score each swap from that same tour before choosing the shortest candidate. "
                     "Move only if it is strictly shorter, then build a fresh neighborhood around "
                     "the new tour. This is a greedy rule: it chooses the biggest immediate gain. "
+                    "Could a smaller first saving leave a better second move? "
                     "Although the name says ‘climbing’, shorter distance is better, so imagine "
                     "walking downhill on a landscape whose height is the tour length.",
                     figure="sweep"),

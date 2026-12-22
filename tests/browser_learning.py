@@ -57,7 +57,7 @@ class LearningFlows(unittest.TestCase):
                     expect(page.locator("#guide-note")).to_contain_text("random draw")
                 if slug in ("hill-climbing", "two-opt"):
                     expect(page.locator("#moves tbody tr")).to_have_count(21)
-                page.get_by_role("radio").first.check()
+                page.locator("#prediction").get_by_role("radio").first.check()
                 page.get_by_role("button", name="Test prediction").click()
                 verdict = "Correct." if slug == "simulated-annealing" else "Check your prediction."
                 expect(page.locator("#feedback")).to_contain_text(verdict + " Harbor")

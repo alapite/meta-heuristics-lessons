@@ -1,0 +1,32 @@
+<div id="decision-controls" hidden>
+  <div class="playback">
+    <label>Playback mode
+      <select id="mode">
+        <option value="watch">Watch</option>
+        <option value="predict">Predict with hints</option>
+        <option value="challenge">Challenge me</option>
+      </select>
+    </label>
+    <button id="restart" class="secondary">Restart replay</button>
+  </div>
+  <p id="suspended" hidden>Playback paused. Close practice to resume decisions.</p>
+  <section id="decision" class="fieldwork field-note" aria-label="Current lab decision" hidden>
+    <p class="eyebrow">Current lab run</p>
+    <h3 tabindex="-1"></h3>
+    <p class="evidence"></p>
+    <fieldset><legend>Your prediction</legend></fieldset>
+    <div class="tools">
+      <button data-action="try">Try</button>
+      <button data-action="hint">Hint</button>
+      <button data-action="retry">Retry</button>
+      <button data-action="reveal">Reveal</button>
+      <button data-action="skip">Skip</button>
+      <button data-action="continue">Continue</button>
+    </div>
+    <p role="status"></p>
+    <details hidden><summary>Harder case</summary>
+      Suppose the final sweep tests every swap and applies an improvement. Is the result locally optimal?
+      <details><summary>Check reasoning</summary>The sweep covered the previous tour. Test all swaps again on the new one.</details>
+    </details>
+  </section>
+</div>

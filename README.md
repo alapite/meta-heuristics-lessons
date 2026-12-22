@@ -41,6 +41,20 @@ lab:
 Both maps have an exact optimum, computed with Held–Karp dynamic programming
 (`exact_optimum` in `solvers.py`).
 
+### Hill climbing pilot
+
+Open [Hill climbing](http://127.0.0.1:8000/lessons/hill-climbing) and choose
+**Try a move** under **What counts as a neighbor?** Use the two stop menus
+or tap the map, then **Try** to inspect the changes and **Apply** to keep them.
+Explore the other path before returning to the algorithm. **Free exploration**
+lets you edit without a target. Both use fixed Harbor data, seed 17, outside
+the lab budget. Close with **Close** or Escape to return to the trigger.
+
+In the hill climbing lab, **Watch** plays normally. **Predict with hints** and
+**Challenge me** pause before selected decisions on the current run. Guided
+replay explains the displayed frame separately. **Restart replay** resets
+the questions. Practice results last only for the page session.
+
 ## Use the solvers from Python
 
 Start a REPL with `uv run python`:
@@ -83,5 +97,7 @@ With the server running and Google Chrome installed, check the interactive
 flows (optionally append a different server URL):
 
 ```sh
-uv run --with playwright python tests/browser_learning.py
+for script in tests/browser_*.py; do
+  uv run --with playwright python "$script" || exit 1
+done
 ```

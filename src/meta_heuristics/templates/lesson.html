@@ -16,6 +16,15 @@
       <h2 id="theory-title">How it works</h2>
       {% for passage in lesson.theory %}
       <div class="concept"><h3>{{ passage.heading }}</h3><p>{{ passage.text }}</p></div>
+      {% if lesson.slug == "hill-climbing" and passage.figure == "neighbor" %}
+      <button data-practice="start" hidden>Try a move</button>
+      <button data-practice="free" class="secondary" hidden>Free exploration</button>
+      <section class="fieldwork" id="practice" tabindex="-1" aria-label="Practice" hidden>
+        <p class="eyebrow">Fixed Harbor · Seed 17 · Budget 240</p>
+        <div class="tools">Unmetered practice <button class="reset secondary">Reset</button><button class="close secondary">Close</button></div>
+        <div class="activity"></div>
+      </section>
+      {% endif %}
       {% if passage.figure %}{% include "figures/" ~ passage.figure ~ ".html" %}{% endif %}
       {% endfor %}
     </section>
@@ -106,6 +115,7 @@
         <div><dt>Gap to optimum</dt><dd id="gap"></dd></div>
       </dl>
       <p id="event"><i class="event-dot"></i><span id="event-text"></span></p>
+      {% if lesson.slug == "hill-climbing" %}{% include "practice/checkpoints.html" %}{% endif %}
       <div class="playback" aria-label="Replay controls">
         <button type="button" id="play">Play</button>
         <button type="button" id="previous" class="secondary" aria-label="Previous frame">←</button>
