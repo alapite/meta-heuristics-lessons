@@ -14,7 +14,12 @@ With [uv](https://docs.astral.sh/uv/) installed, run:
 uv run meta-heuristics
 ```
 
-Open <http://127.0.0.1:8000>. New to optimization? Try **00. Foundations**
+Open <http://127.0.0.1:8000>. Use the color scheme menu in the header to choose
+**Frost** (cool light, default), **Ink** (high contrast), **Midnight** (dark
+slate) or **Parchment** (warm). The browser remembers your choice when local
+storage is available.
+
+New to optimization? Try **00. Foundations**
 to rearrange a small tour and search the glossary. Then open **Hill climbing**. Each worked-example
 step has a **Show this in the lab** button that loads the matching frame. In the
 lab:

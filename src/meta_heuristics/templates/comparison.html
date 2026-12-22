@@ -36,7 +36,7 @@
     <div class="table-scroll">
       <table class="tradeoff-table">
         <thead><tr><th scope="col"><span class="visually-hidden">Question</span></th>
-          {% for item in lessons %}<th scope="col" style="--algo: {{ item.color }}"><i class="algo-dot" aria-hidden="true"></i>{{ item.title }}</th>{% endfor %}</tr></thead>
+          {% for item in lessons %}<th scope="col" style="--algo: var(--{{ item.slug }}, {{ item.color }})"><i class="algo-dot" aria-hidden="true"></i>{{ item.title }}</th>{% endfor %}</tr></thead>
         <tbody>
           <tr><th scope="row">Evaluations per step</th><td>Every swap: 21 on Harbor, 105 on Ridge</td><td>One random swap</td><td>One generation: population − 1 children</td><td>Every reversal: 21 on Harbor, 105 on Ridge</td></tr>
           <tr><th scope="row">What it keeps</th><td>One tour</td><td>The current tour and the best so far</td><td>A population, plus the elite tour</td><td>One tour</td></tr>

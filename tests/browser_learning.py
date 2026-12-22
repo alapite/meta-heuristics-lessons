@@ -23,6 +23,42 @@ class LearningFlows(unittest.TestCase):
     def tearDown(self):
         self.assertEqual(self.errors, [])
 
+    def test_color_schemes(self):
+        page = self.page
+        page.goto(BASE + "/lessons/hill-climbing")
+        scheme = page.get_by_role("combobox", name="Color scheme")
+        expect(scheme).to_have_value("frost")
+        page.locator("#next").click()
+        route = page.locator("#route .tour-line")
+        stroke = route.evaluate("el => getComputedStyle(el).stroke")
+        for value in ["parchment", "ink", "frost", "midnight"]:
+            scheme.select_option(value)
+            expect(page.locator("#evaluations")).to_have_text("22")
+            self.assertTrue(page.evaluate("""() => {
+              const css = getComputedStyle(document.documentElement);
+              function luminance(key) {
+                const hex = css.getPropertyValue('--' + key).trim().slice(1);
+                const rgb = hex.length === 3 ? [...hex].map(c=>c+c) : hex.match(/../g);
+                return rgb.map(c => parseInt(c, 16)/255)
+                  .map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4)
+                  .reduce((sum,x,i) => sum + x*[.2126,.7152,.0722][i], .05);
+              }
+              return ['paper', 'panel'].every(bg => ['ink', 'muted', 'accent'].every(fg => {
+                const ratio = luminance(fg)/luminance(bg);
+                return Math.max(ratio,1/ratio) >= 4.5;
+              }));
+            }"""))
+        self.assertNotEqual(route.evaluate("el => getComputedStyle(el).stroke"), stroke)
+        page.goto(BASE + "/foundations")
+        expect(scheme).to_have_value("midnight")
+        page.set_viewport_size({"width": 320, "height": 844})
+        expect(scheme).to_be_in_viewport()
+        self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        page.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}})")
+        page.goto(BASE)
+        scheme.select_option("ink")
+        expect(page.locator("html")).to_have_attribute("data-theme", "ink")
+
     def test_foundations(self):
         page = self.page
         page.goto(BASE)

@@ -43,7 +43,7 @@
     <div class="chapter-grid">
       {% for item in lessons %}
       {% set best, second, describe = signatures[item.slug] %}
-      <a class="chapter" href="{{ url_for('lesson_page', slug=item.slug) }}" style="--algo: {{ item.color }}">
+      <a class="chapter" href="{{ url_for('lesson_page', slug=item.slug) }}" style="--algo: var(--{{ item.slug }}, {{ item.color }})">
         <span class="chapter-index"><span><i class="algo-dot" aria-hidden="true"></i>LESSON {{ item.number }}</span><span aria-hidden="true">↗</span></span>
         <h3>{{ item.title }}</h3><p>{{ item.summary }}</p>
         <svg class="signature" viewBox="0 0 100 34" preserveAspectRatio="none" role="img" aria-label="Typical run: {{ describe }}">

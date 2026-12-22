@@ -5,9 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Field Guide to Metaheuristics{% endblock %}</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext x='8' y='14' font-size='16' text-anchor='middle' fill='%23ab3726'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+  <script>
+    // Apply the saved palette before the first paint, including on lesson jumps.
+    (() => {
+      const key = "field-guide.theme.v1";
+      const root = document.documentElement;
+      const valid = ["frost", "ink", "midnight", "parchment"];
+      function apply(value) {
+        root.dataset.theme = valid.includes(value) ? value : "frost";
+      }
+      try { apply(localStorage.getItem(key)); } catch { apply(null); }
+      document.addEventListener("DOMContentLoaded", () => {
+        const select = document.getElementById("theme");
+        select.value = root.dataset.theme;
+        select.parentElement.hidden = false;
+        select.onchange = () => {
+          apply(select.value);
+          try { localStorage.setItem(key, root.dataset.theme); } catch { /* Page only. */ }
+        };
+        window.addEventListener("pageshow", event => {
+          if (!event.persisted) return;
+          try { apply(localStorage.getItem(key)); } catch { /* Keep the current palette. */ }
+          select.value = root.dataset.theme;
+        });
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
 </head>
-<body{% if lesson %} style="--algo: {{ lesson.color }}"{% endif %}>
+<body{% if lesson %} style="--algo: var(--{{ lesson.slug }}, {{ lesson.color }})"{% endif %}>
   <a class="skip" href="#main">Skip to content</a>
   <header class="masthead wrap">
     <a class="brand" href="{{ url_for('home') }}"><span aria-hidden="true">✳</span> Field Guide</a>
@@ -15,10 +41,19 @@
       <a href="{{ url_for('foundations') }}"{% if page == "foundations" %} aria-current="page"{% endif %}>00. Foundations</a>
       <a href="{{ url_for('foundations') }}#glossary">Glossary</a>
       {% for item in lessons %}
-      <a href="{{ url_for('lesson_page', slug=item.slug) }}" style="--algo: {{ item.color }}"{% if lesson and lesson.slug == item.slug %} aria-current="page"{% endif %}><i class="algo-dot" aria-hidden="true"></i><span>{{ item.number }}.</span> {{ item.title }}</a>
+      <a href="{{ url_for('lesson_page', slug=item.slug) }}" style="--algo: var(--{{ item.slug }}, {{ item.color }})"{% if lesson and lesson.slug == item.slug %} aria-current="page"{% endif %}><i class="algo-dot" aria-hidden="true"></i><span>{{ item.number }}.</span> {{ item.title }}</a>
       {% endfor %}
       <a href="{{ url_for('comparison_page') }}"{% if page == "comparison" %} aria-current="page"{% endif %}><span>→</span> Compare</a>
     </nav>
+    <label class="theme-picker" hidden>
+      <span class="visually-hidden">Color scheme</span>
+      <select id="theme">
+        <option value="frost">Frost</option>
+        <option value="ink">Ink</option>
+        <option value="midnight">Midnight</option>
+        <option value="parchment">Parchment</option>
+      </select>
+    </label>
   </header>
   <main id="main">{% block content %}{% endblock %}</main>
   <footer class="wrap footer"><span>FIELD GUIDE / METAHEURISTICS</span><span>Read the idea. Run the search.</span></footer>

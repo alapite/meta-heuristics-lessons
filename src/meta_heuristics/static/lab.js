@@ -20,21 +20,20 @@ const edit = algorithm === "two-opt"
 const stopName = (stop) => (stop === 0 ? "D" : stop);
 
 const events = {
-  start: {text: "Start with a seeded random tour.", color: "#262a22", height: 22},
-  improved: {text: "Found a new shortest tour.", color: "#262a22", height: 22},
-  plateau: {text: `No improving ${edit.noun} exists in this neighborhood.`, color: "#ab3726", height: 22},
-  budget: {text: "The budget ran out before all neighbors could be checked.", color: "#ab3726", height: 22},
-  uphill: {text: "Accepted an uphill move: the current tour is longer.", color: "#ab3726", height: 15},
-  accepted: {text: "Accepted a tour that is no longer than the current one.", color: "#59594b", height: 10},
-  rejected: {text: "Rejected the longer tour and kept the current route.", color: "#c9bfa9", height: 6},
-  generation: {text: "Showing the shortest tour in this population.", color: "#262a22", height: 22},
+  start: {text: "Start with a seeded random tour.", color: "var(--ink)", height: 22},
+  improved: {text: "Found a new shortest tour.", color: "var(--ink)", height: 22},
+  plateau: {text: `No improving ${edit.noun} exists in this neighborhood.`, color: "var(--accent)", height: 22},
+  budget: {text: "The budget ran out before all neighbors could be checked.", color: "var(--accent)", height: 22},
+  uphill: {text: "Accepted an uphill move: the current tour is longer.", color: "var(--accent)", height: 15},
+  accepted: {text: "Accepted a tour that is no longer than the current one.", color: "var(--muted)", height: 10},
+  rejected: {text: "Rejected the longer tour and kept the current route.", color: "var(--line)", height: 6},
+  generation: {text: "Showing the shortest tour in this population.", color: "var(--ink)", height: 22},
 };
 const eventLabels = {
   start: "start", improved: "new best", plateau: "stuck", budget: "budget out", uphill: "uphill accepted",
   accepted: "downhill accepted", rejected: "rejected",
 };
 
-const GRID_COLORS = {shorter: [44, 122, 123], neutral: [233, 228, 216], longer: [163, 83, 46]};
 const PLOT = {left: 56, right: 464, top: 16, bottom: 206};
 const STOPPABLE = new Set(["hill-climbing", "two-opt"]);
 
@@ -266,10 +265,6 @@ function drawEventStrip(frame) {
 
 // ---------- Neighborhood grid ----------
 
-function mix(from, to, t) {
-  return `rgb(${from.map((c, i) => Math.round(c + (to[i] - c) * t)).join(",")})`;
-}
-
 function drawNeighborhood(frame) {
   const grid = byId("neighborhood");
   if (!grid) return;
@@ -303,8 +298,11 @@ function drawNeighborhood(frame) {
     const cx = left(column);
     const cy = top(row);
     const t = Math.sqrt(Math.abs(delta) / largest);
-    const fill = Math.abs(delta) < 1e-9 ? mix(GRID_COLORS.neutral, GRID_COLORS.neutral, 0)
-      : mix(GRID_COLORS.neutral, delta < 0 ? GRID_COLORS.shorter : GRID_COLORS.longer, t);
+    const tone = delta < 0 ? "var(--shorter)" : "var(--longer)";
+    // Leave a contrast gap where the cell's label switches foreground.
+    const strength = t > .62 ? 80 + 20 * t : 60 * t;
+    const fill = Math.abs(delta) <= 1e-9 ? "var(--neutral)"
+      : `color-mix(in srgb, ${tone} ${strength}%, var(--neutral))`;
     const chosen = a === moveA && b === moveB;
     grid.append(svg("rect", {
       x: cx + 0.5, y: cy + 0.5, width: size - 1, height: size - 1, fill, rx: 1.5,

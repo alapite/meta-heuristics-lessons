@@ -2,7 +2,9 @@
 
 // Keyed by slug, in lesson order (string keys keep their insertion order).
 export const algorithms = Object.fromEntries(
-  JSON.parse(document.getElementById("algorithms").textContent).map((item) => [item.slug, item]),
+  JSON.parse(document.getElementById("algorithms").textContent).map(item => [
+    item.slug, {...item, color: `var(--${item.slug}, ${item.color})`},
+  ]),
 );
 export const format = (value) => value.toFixed(2);
 export const byId = (id) => document.getElementById(id);
