@@ -8,6 +8,7 @@ import {setupPractice} from "./practice/index.js";
 import {ask, buildQuestion} from "./practice/checkpoints.js";
 import {setupFigureWeights, weightControl} from "./weights.js";
 import {changedEdges} from "./practice/route.js";
+import {setupMatch} from "./practice/match.js";
 
 const form = byId("lab-form");
 const algorithm = form.dataset.algorithm;
@@ -490,7 +491,8 @@ function forward(auto = false) {
   if (pending || practicing || loading || index >= run.trace.length - 1) return;
   const target = index + 1;
   const question = mode && mode.value !== "watch" && !comparisons && buildQuestion({
-    previous: run.trace[index], next: run.trace[target], settings: JSON.parse(lastSettings),
+    trace: run.trace, points: run.problem.points,
+    previous: run.trace[index], next: run.trace[target], settings: {algorithm, ...JSON.parse(lastSettings)},
     index: target, isLast: target === run.trace.length - 1, seen,
   });
   if (question) {
@@ -683,12 +685,17 @@ if (mode) {
     dismiss();
   };
   byId("restart").onclick = restart;
-  setupPractice(open => {
+  const active = new Set();
+  function suspend(source, open) {
     pause();
-    practicing = open;
-    byId("suspended").hidden = !open;
-    byId("decision").hidden = open || !pending;
-  }, target => {
+    if (open) active.add(source);
+    else active.delete(source);
+    practicing = active.size > 0;
+    byId("suspended").hidden = !practicing;
+    byId("decision").hidden = practicing || !pending;
+  }
+  setupMatch(open => suspend("match", open));
+  setupPractice(open => suspend("practice", open), target => {
     if (lastSettings === defaults && !comparisons) seen.add(target);
   });
 }

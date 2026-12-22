@@ -105,3 +105,75 @@ the integrated pilot (`7cdcadb`), then adding a header link. **Start
 interactive tutorial** opens the existing activity directly. Confirmed desktop
 placement beside the lab link and mobile keyboard activation and focus return
 in Chrome (`browser_hill.py`: 3 passed). Learner evaluation remains pending.
+
+## Wave 2 · 2026-12-22
+
+Owner tried the pilot and authorized proceeding to the next phase: L1–L4
+and G2 only. Baseline `18f65a9` includes edge weights. The owner decision
+does not constitute observations from two or three learners; these remain
+unavailable. Continue on `feature/interactive-tutorials-pilot` with local
+snapshots. Stop at G2 before Wave 3.
+
+### Recovery and inline review
+
+Local snapshot root: `/var/folders/nq/0xqx24zn7dn5qmzxkl4dyp9r0000gn/T/opencode/wave2.LiROYu/`.
+`baseline.zip` (after recording authorization), `L1.zip`, `L2.zip`, `L3.zip`,
+`L4.zip` and `G2.zip` are complete inventories of tracked and nonignored
+working files, each with the baseline revision and SHA-256 manifest. Entries
+were compared byte-for-byte with the checkout. Paths missing from an earlier
+inventory were absent then. Temporary storage, no branch or commit changes.
+
+- [x] **L1** · Foundations and 2-opt. Added square predictions, undo/reset,
+  shared task controls, edge/endpoint selection, comparisons and live sweeps.
+  Chrome: square 48.28 → 40.00 → 48.28, glossary retained. Adjacent,
+  identical and wraparound adjacent cuts rejected. Depot cut with 1–6 gives
+  0 1 2 7 3 4 5 6; second reversal matches 258.72. Complete and partial
+  failed sweeps distinguished at budgets 240 and 61.
+- [x] **L2** · Annealing. Added two-temperature predictions, counterfactual
+  controls, a step-indexed temperature/probability plot with 239 table rows
+  and three possible live checkpoints. The Harbor draw accepts at 80 and
+  rejects at 10. Verified strict equality rejection, no draw for nonpositive
+  changes, zero temperature, current versus best and recorded rejection.
+- [x] **L3** · Genetic algorithms. Added practice-only draws with replacement
+  from `figures.py`'s population, inclusive cuts, slot checks, mutation,
+  elite carry and live generation costs. Fixed initial Jinja serialization
+  failure by sending just the required fields. Compared all 21 valid cut
+  intervals with Python `_order_crossover`, including the final slot.
+  Checked lexicographic ties, repeats, unsampled elite, duplicate rejection
+  and a worsening mutation. Solver counts 12/23/34/35; web 12/23/34/40.
+- [x] **L4** · Separate Harbor match on Hill climbing linked from Comparison.
+  Default win 307.32 at 3/50 versus 323.44 at 43/50. Checked free-editor
+  isolation, rejection, duplicate submission, last preview, undo, retained
+  best after discard, tie, concede, reset, new seed, reversal-only play and
+  open-strategy detours.
+- [x] **G2** · Integrated the four header links, playback modes, fixed
+  activities and shared in-memory reporting. README updated. Checked 320px
+  reflow, 390 × 844 mobile Chrome and keyboard controls; no physical-device,
+  assistive-technology or new learner observations. Nondefault Ridge seed 18
+  questions used the live proposal 8 ↔ 6 (draw 0.899234), reversal 11 … 4
+  out of 39/105 tested, and 16 children for population 24, budget 40.
+  Hint-assisted, revealed and skipped results remained distinct from solves.
+
+### Integrated verification
+
+Python 3.14, macOS, Chrome via Playwright against `http://127.0.0.1:8000`.
+`uv run python -m unittest discover -s tests -v`: 26 passed (26 baseline).
+`uv run --with playwright python tests/browser_<name>.py` for all seven
+scripts: learning 3, hill 3, practice 3, checkpoints 4, weights 2, wave2 6,
+match 3 — 24 passed. `git diff --check` clean.
+
+### Stable activity IDs
+
+Use `<lesson>.<task>.v1` with the following lesson and task components.
+`static/practice/task.js` exposes `reporter` and a copied `practiceResults()`
+snapshot. Evidence stays in memory for this page only.
+
+| Lesson | Task components |
+|---|---|
+| `foundations` | `diagonals` |
+| `hill-climbing` | `start`, `best`, `branch`, `follow`, `stuck`, `escape`, `reflect`, `match`, `replay.first`, `replay.finish` |
+| `two-opt` | `uncross`, `transfer`, `replay.best`, `replay.stop` |
+| `simulated-annealing` | `draw`, `colder`, `replay.uphill`, `replay.rejection`, `replay.record` |
+| `genetic-algorithms` | `parent-a`, `parent-b`, `crossover`, `mutation`, `repeat`, `replay.generation`, `replay.partial` |
+
+Next action: await owner direction. No Wave 3 implementation or deployment.

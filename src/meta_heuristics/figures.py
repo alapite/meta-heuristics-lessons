@@ -128,6 +128,8 @@ def build() -> dict:
     population = [tour((0, *rng.sample(positions, len(positions)))) for _ in range(12)]
     data["population"] = {
         "tours": population,
+        # Separate teaching draws, not reconstructed parent history.
+        "draws": [rng.choices(range(len(population)), k=3) for _ in range(6)],
         "best": min(t.distance for t in population),
         "mean": fsum(t.distance for t in population) / len(population),
     }

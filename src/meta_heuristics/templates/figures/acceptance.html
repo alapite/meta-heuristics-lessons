@@ -1,9 +1,20 @@
 <figure class="concept-figure" id="acceptance-figure">
   <div class="chart-wrap"><svg id="acceptance-plot" viewBox="0 0 520 240" role="img" aria-label="Chance of accepting a longer tour as the increase grows"></svg></div>
+  <div id="counterfactual" hidden>
+  <p class="eyebrow">Counterfactual · independent of replay</p>
   <div class="figure-controls">
-    <label>Temperature T <input id="acceptance-t" type="range" min="2" max="200" step="1" value="80"></label>
+    <label>Temperature T <input id="acceptance-t" type="range" min="0" max="200" step="1" value="80"></label>
     <output id="acceptance-t-value" for="acceptance-t">80</output>
   </div>
+  <div class="curve-inputs">
+    <label>Change Δ <input id="acceptance-delta" type="number" min="-200" max="200" step="any" value="40.63"></label>
+    <label>Draw <input id="acceptance-draw" type="number" min="0" max="1" step="any" value="0.2489"></label>
+    <label>Predict <select id="acceptance-choice"><option value="">Choose…</option><option>Accept</option><option>Reject</option></select></label>
+    <button id="acceptance-test">Test decision</button>
+    <button id="acceptance-reset" class="secondary">Reset curve</button>
+  </div>
   <p id="acceptance-readout" class="figure-readout" aria-live="polite"></p>
+  <p id="acceptance-result" role="status"></p>
+  </div>
   <figcaption>FIG. B / Chance of accepting a longer tour, exp(−Δ/T), as the increase Δ grows. Drag T to see cooling make the same uphill step less likely.</figcaption>
 </figure>

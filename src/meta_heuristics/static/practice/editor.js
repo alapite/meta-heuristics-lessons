@@ -5,7 +5,7 @@ import {breakdown, describeEdges, weightControl} from "../weights.js";
 const order = route => [...route, 0].join(" → ");
 const legs = edges => edges.map(edge => edge.join("–")).join(", ") || "none";
 
-export function editor(root, points, start, {kind, check, applied, changed} = {}) {
+export function editor(root, points, start, {kind, check, applied, changed, metered} = {}) {
   root.innerHTML = `
     <svg viewBox="0 0 100 100" role="img" aria-label="Tour; use the stop menus below"></svg>
     <details class="leg-list"><summary>Edge distances</summary></details>
@@ -28,7 +28,11 @@ export function editor(root, points, start, {kind, check, applied, changed} = {}
     edit.value = kind;
     edit.parentElement.hidden = true;
   }
-  undo.hidden = Boolean(applied);
+  undo.hidden = Boolean(applied) && !metered;
+  if (metered) {
+    attempt.textContent = "Score preview";
+    cancel.textContent = "Discard";
+  }
   for (const input of [first, second]) {
     input.add(new Option("—", ""));
     points.forEach((_, id) => { if (id) input.add(new Option(id, id)); });
@@ -37,12 +41,13 @@ export function editor(root, points, start, {kind, check, applied, changed} = {}
     const route = stack.at(-1);
     const pair = [+first.value, +second.value].filter(Boolean);
     const valid = new Set(pair).size === 2;
-    attempt.disabled = !valid;
+    attempt.disabled = !valid || Boolean(metered && (candidate || !metered.canScore()));
     apply.disabled = !candidate;
     undo.disabled = stack.length === 1;
     cancel.disabled = !pair.length;
     root.querySelector(".caption").textContent = `Current ${format(distance(points, route))} · ${order(route)}`;
-    note.textContent = message || (valid ? "Try to preview before applying." : "Choose two different stops (not depot 0).");
+    note.textContent = message || (metered && !metered.canScore() ? "Budget spent. Finish to compare scores." :
+      valid ? "Preview before applying." : "Choose two different stops (not depot 0).");
     drawTour(map, points, candidate?.route ?? route, {
       color: "var(--algo)", previous: candidate && route, ring: pair,
     });
@@ -74,17 +79,26 @@ export function editor(root, points, start, {kind, check, applied, changed} = {}
   }
   for (const input of [first, second, edit]) input.onchange = invalidate;
   cancel.onclick = clear;
-  undo.onclick = () => { stack.pop(); clear(); };
+  undo.onclick = () => {
+    stack.pop();
+    clear();
+    metered?.undo(stack.at(-1));
+  };
   attempt.onclick = () => {
+    if (attempt.disabled) return;
     const a = +first.value, b = +second.value;
     candidate = preview(points, stack.at(-1), edit.value, a, b);
     const {route, distance, delta, removed, added} = candidate;
     const result = delta ? `${delta > 0 ? "+" : ""}${format(delta)} (${delta < 0 ? "shorter" : "longer"})` : "same length";
     render(`${edit.value} ${a} and ${b}: ${order(route)} · ${format(distance)} · ${result}. `
       + `Removed ${legs(removed)}. Added ${legs(added)}.`);
-    if (check && !check(candidate, edit.value)) apply.disabled = true;
+    if (check && !check(candidate, edit.value)) {
+      apply.disabled = true;
+      if (metered) note.textContent += " Only a strict improvement may be applied. Discard or choose again.";
+    }
   };
   apply.onclick = () => {
+    if (!candidate || apply.disabled) return;
     const move = candidate;
     stack.push(move.route);
     clear();

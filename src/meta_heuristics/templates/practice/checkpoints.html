@@ -9,7 +9,7 @@
     </label>
     <button id="restart" class="secondary">Restart replay</button>
   </div>
-  <p id="suspended" hidden>Playback paused. Close practice to resume decisions.</p>
+  <p id="suspended" hidden>Playback paused. Close practice or collapse the match to resume decisions.</p>
   <section id="decision" class="fieldwork field-note" aria-label="Current lab decision" hidden>
     <p class="eyebrow">Current lab run</p>
     <h3 tabindex="-1"></h3>
@@ -25,8 +25,8 @@
     </div>
     <p role="status"></p>
     <details hidden><summary>Harder case</summary>
-      Suppose the final sweep tests every swap and applies an improvement. Is the result locally optimal?
-      <details><summary>Check reasoning</summary>The sweep covered the previous tour. Test all swaps again on the new one.</details>
+      <span>Suppose the final sweep tests every {{ edit_name }} and applies an improvement. Is the result locally optimal?</span>
+      <details><summary>Check reasoning</summary><span>The sweep covered the previous tour. Test all {{ edit_name }}s again on the new one.</span></details>
     </details>
   </section>
 </div>

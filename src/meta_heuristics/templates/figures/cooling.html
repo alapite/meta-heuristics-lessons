@@ -21,4 +21,17 @@
   </svg>
   {% set a, b, z = c.curves %}
   <figcaption>FIG. C / The chance of accepting the same +{{ c.step }} step at each evaluation, starting from T = {{ c.start }}. It falls below one half after {{ a.half }} evaluations with a cooling factor of {{ a.factor }}, after {{ b.half }} with {{ b.factor }}, and after {{ z.half }} with {{ z.factor }}. Dots mark each crossing.</figcaption>
+  <div id="schedule" hidden>
+    <p class="eyebrow">Your schedule · step 0 is the first proposal</p>
+    <p>Uses the temperature and change from Fig. B. Solid: temperature (left). Dashed: acceptance (right).</p>
+    <label>Cooling factor <input id="cooling-factor" type="range" min=".5" max=".999" step=".001" value=".98"></label>
+    <output for="cooling-factor"></output>
+    <svg viewBox="0 0 520 220" role="img"></svg>
+    <details><summary>Values by proposal step</summary>
+      <div class="schedule-table" tabindex="0" role="region" aria-label="Cooling schedule">
+        <table><thead><tr><th>Step</th><th>T</th><th>Probability</th></tr></thead><tbody></tbody></table>
+      </div>
+    </details>
+    <button class="secondary" id="schedule-reset">Reset schedule</button>
+  </div>
 </figure>

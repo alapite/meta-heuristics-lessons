@@ -21,8 +21,14 @@
         <div>
           <ol id="stops"></ol>
           <p id="tour-result" role="status"></p>
+          <div id="square-actions" hidden>
+            <button id="undo-square" class="secondary">Undo</button>
+            <button id="reset-square" class="secondary">Reset</button>
+            <button id="predict-square">Predict a swap</button>
+          </div>
         </div>
       </div>
+      <div class="fieldwork" id="square-practice" hidden></div>
       <noscript>Try ordering the stops on paper. Add all four legs, including the return home.</noscript>
       <details><summary>Check the shortest distance</summary>
         <p>Four sides cost 40. No leg can be shorter than 10, so this is a global optimum. Reversing the tour works too.</p>

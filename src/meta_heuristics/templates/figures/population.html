@@ -1,6 +1,11 @@
 {% import "figures/_macros.html" as m with context %}
 {% set p = fig.population %}
 <figure class="concept-figure">
+  <script type="application/json" id="practice-population">
+    {"draws": {{ p.draws | tojson }}, "tours": [
+      {% for t in p.tours %}{{ {"route": t.route, "distance": t.distance} | tojson }}{{ "," if not loop.last }}{% endfor %}
+    ]}
+  </script>
   <div class="fig-grid">
     {% for t in p.tours | sort(attribute="distance") %}
     <div class="fig-cell{% if loop.first %} best{% endif %}">{{ m.tour_map(t, labels=False) }}<span>{{ "%.2f" | format(t.distance) }}</span></div>

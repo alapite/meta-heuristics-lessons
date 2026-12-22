@@ -1,0 +1,28 @@
+<details id="match" class="fieldwork" hidden>
+  <summary>Play against a search · Harbor</summary>
+  <p>Start from the same tour. The search scores a sweep, then takes its largest saving.
+    You choose the order and may take a smaller saving. Shortest tour scored wins. No clock.</p>
+  <form class="tools">
+    <label>Opponent<select name="algorithm"><option value="hill-climbing">Hill climbing</option><option value="two-opt">2-opt</option></select></label>
+    <label>Rules<select name="rules"><option value="same">Same allowed moves</option><option value="open">Open strategy</option></select></label>
+    <label>Match seed<input name="matchSeed" type="number" value="17" min="0" max="4294967295" required></label>
+    <label>Evaluations each<input name="matchBudget" type="number" value="50" min="40" max="2000" required></label>
+    <button>Start match</button>
+  </form>
+  <p class="rules"></p>
+  <p>Start costs one. Each scored preview costs one, even a repeat or rejection. Apply is free.
+    Undo never refunds a score or erases a record.</p>
+  <p class="loading" role="status"></p>
+  <div class="game" hidden>
+    <p class="eyebrow" tabindex="-1"></p>
+    <div class="scoreboard" role="status"></div>
+    <div class="arena"></div>
+    <p class="verdict" tabindex="-1"></p>
+    <div class="tools">
+      <button class="finish">Finish match</button>
+      <button class="concede secondary">Concede</button>
+      <button class="again secondary">Reset match</button>
+      <button class="new-seed secondary">New seed</button>
+    </div>
+  </div>
+</details>

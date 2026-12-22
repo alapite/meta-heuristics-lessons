@@ -46,7 +46,14 @@ lab:
 Both maps have an exact optimum, computed with Held–Karp dynamic programming
 (`exact_optimum` in `solvers.py`).
 
-### Hill climbing pilot
+### Interactive tutorials
+
+Each lesson has a **Start interactive tutorial** link near its title. These
+activities use fixed Harbor examples (seed 17), independently of the current
+lab run. Use the labeled controls with keyboard or touch. **Hint** makes that
+attempt assisted; **Reveal** and **Skip** do not count as independent solves.
+**Retry** starts a fresh attempt. **Close** or Escape returns focus to the
+entry point and leaves the lab paused.
 
 Open [Hill climbing](http://127.0.0.1:8000/lessons/hill-climbing) and choose
 **Start interactive tutorial** at the top of the lesson or **Try a move**
@@ -54,12 +61,36 @@ under **What counts as a neighbor?** Use the two stop menus
 or tap the map, then **Try** to inspect the changes and **Apply** to keep them.
 Explore the other path before returning to the algorithm. **Free exploration**
 lets you edit without a target. Both use fixed Harbor data, seed 17, outside
-the lab budget. Close with **Close** or Escape to return to the trigger.
+the lab budget.
 
-In the hill climbing lab, **Watch** plays normally. **Predict with hints** and
+- [Foundations](http://127.0.0.1:8000/foundations): **Predict a swap** on
+  the square. Undo a move or reset to the crossing route.
+- [Simulated annealing](http://127.0.0.1:8000/lessons/simulated-annealing):
+  predict acceptance and changes to current and best. In Figures B and C,
+  vary the draw, temperature, distance change and cooling factor. Step 0 is
+  the first proposal; scoring the starting tour costs a separate evaluation.
+- [Genetic algorithms](http://127.0.0.1:8000/lessons/genetic-algorithms):
+  select tournament winners, build a child, mutate it and keep the elite.
+  The practice draws are separate from the recorded generation summaries.
+- [2-opt](http://127.0.0.1:8000/lessons/two-opt): cut two nonadjacent edges
+  or select segment endpoints. Compare swapping and reversing the same pair.
+
+In all four labs, **Watch** plays normally. **Predict with hints** and
 **Challenge me** pause before selected decisions on the current run. Guided
 replay explains the displayed frame separately. **Restart replay** resets
 the questions. Practice results last only for the page session.
+
+### Play against a search
+
+Open the [Harbor match](http://127.0.0.1:8000/lessons/hill-climbing#match)
+from Hill climbing or Comparison. Start with the opponent’s seeded tour.
+In **Same allowed moves**, apply only improving swaps against hill climbing
+or improving reversals against 2-opt. **Open strategy** also allows detours
+and either edit. Each side pays one evaluation for its initial tour. Every
+scored preview costs one more, including discarded or repeated moves. Apply
+and undo cost nothing; undo never refunds evaluations. The lowest distance
+scored wins, even if the route was never applied. Finish to see both results.
+Collapse the match to resume lab playback.
 
 ## Use the solvers from Python
 

@@ -8,10 +8,11 @@
     <p class="eyebrow"><span class="algo-dot"></span> The route finding series / {{ lesson.number }}</p>
     <h1>{{ lesson.title }}</h1>
     <p class="lede">{{ lesson.subtitle }}. {{ lesson.summary }}</p>
-    {% if lesson.slug == "hill-climbing" %}
     <a class="button tutorial-start" href="#practice" data-practice="start" hidden>Start interactive tutorial ↓</a>
-    {% endif %}
     <a class="lesson-jump" href="#lab">Jump to the route lab ↓</a>
+    {% if lesson.slug == "hill-climbing" %}
+    <a class="lesson-jump match-jump" href="#match" hidden>Play against a search ↓</a>
+    {% endif %}
   </header>
   <div class="reading-grid">
     <section aria-labelledby="theory-title">
@@ -19,9 +20,11 @@
       <h2 id="theory-title">How it works</h2>
       {% for passage in lesson.theory %}
       <div class="concept"><h3>{{ passage.heading }}</h3><p>{{ passage.text }}</p></div>
-      {% if lesson.slug == "hill-climbing" and passage.figure == "neighbor" %}
-      <button data-practice="start" hidden>Try a move</button>
+      {% if (lesson.slug == "hill-climbing" and passage.figure == "neighbor") or (lesson.slug != "hill-climbing" and loop.first) %}
+      <button data-practice="start" hidden>{{ "Build a generation" if lesson.slug == "genetic-algorithms" else "Predict a decision" if not descends else "Try a move" }}</button>
+      {% if descends %}
       <button data-practice="free" class="secondary" hidden>Free exploration</button>
+      {% endif %}
       <section class="fieldwork" id="practice" tabindex="-1" aria-label="Practice" hidden>
         <p class="eyebrow">Fixed Harbor · Seed 17 · Budget 240</p>
         <div class="tools">Unmetered practice <button class="reset secondary">Reset</button><button class="close secondary">Close</button></div>
@@ -45,6 +48,7 @@
       <p class="example-note">Each button resets the lab to these settings if you have changed them. Use “Back to the text” in the lab, or your browser’s back button, to return here.</p>
     </section>
   </div>
+  {% if lesson.slug == "hill-climbing" %}{% include "practice/match.html" %}{% endif %}
   <section class="code-section" aria-labelledby="code-title">
     <div><p class="eyebrow">03 / The method</p><h2 id="code-title">From idea to code</h2><p>The Python below is pulled from the same solver that powers this lab. While the lab plays, the pseudocode line behind each frame is highlighted.</p></div>
     <div><pre class="pseudocode"><code>{% for line in lesson.pseudocode.split("\n") %}<span class="pseudo-line" data-line="{{ loop.index0 }}">{{ line }}</span>{% endfor %}</code></pre>
@@ -118,7 +122,7 @@
         <div><dt>Gap to optimum</dt><dd id="gap"></dd></div>
       </dl>
       <p id="event"><i class="event-dot"></i><span id="event-text"></span></p>
-      {% if lesson.slug == "hill-climbing" %}{% include "practice/checkpoints.html" %}{% endif %}
+      {% include "practice/checkpoints.html" %}
       <div class="playback" aria-label="Replay controls">
         <button type="button" id="play">Play</button>
         <button type="button" id="previous" class="secondary" aria-label="Previous frame">←</button>
