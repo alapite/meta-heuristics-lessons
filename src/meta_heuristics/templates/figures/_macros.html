@@ -1,7 +1,9 @@
 {# Drawing helpers shared by the lesson figures. Tours come from figures.py. #}
 
 {% macro tour_map(t, label=None, labels=True) -%}
-<svg class="fig-map" viewBox="4 3 92 92" role="img" aria-label="{{ label or ('Tour ' ~ order_text(t.route) ~ ', length ' ~ '%.2f' | format(t.distance)) }}">
+<svg class="fig-map" viewBox="4 3 92 92" role="img"
+  {% if labels %}data-tour='{{ [fig.points, t.route, t.added, t.removed] | tojson }}'{% endif %}
+  aria-label="{{ label or ('Tour ' ~ order_text(t.route) ~ ', length ' ~ '%.2f' | format(t.distance)) }}">
   {%- for a, b in t.removed %}
   <line class="removed-edge" x1="{{ fig.points[a][0] }}" y1="{{ fig.points[a][1] }}" x2="{{ fig.points[b][0] }}" y2="{{ fig.points[b][1] }}"/>
   {%- endfor %}

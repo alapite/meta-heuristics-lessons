@@ -6,6 +6,8 @@ import {explain, setupPrediction} from "./learning.js";
 import {frameTables, historyTables} from "./records.js";
 import {setupPractice} from "./practice/index.js";
 import {ask, buildQuestion} from "./practice/checkpoints.js";
+import {setupFigureWeights, weightControl} from "./weights.js";
+import {changedEdges} from "./practice/route.js";
 
 const form = byId("lab-form");
 const algorithm = form.dataset.algorithm;
@@ -371,6 +373,9 @@ function eventDetail(frame) {
   return detail;
 }
 
+const routeWeights = weightControl(document.querySelector(".route-panel"));
+setupFigureWeights();
+
 function drawMap(frame) {
   const showBest = byId("show-best").checked;
   const order = showBest ? frame.best_route : frame.route;
@@ -382,6 +387,8 @@ function drawMap(frame) {
     ring: showBest || !frame.move ? [] : frame.move,
     ringDashed: frame.event === "rejected",
   });
+  routeWeights([{map: byId("route"), points: run.problem.points, route: order,
+    ...changedEdges(previous, order)}]);
   byId("tour-order").textContent = [...order.map((stop) => (stop === 0 ? "Depot" : stop)), "Depot"].join(" → ");
   byId("route").setAttribute("aria-label", `${showBest ? "Best" : "Current"} tour on ${run.problem.name}: `
     + byId("tour-order").textContent);

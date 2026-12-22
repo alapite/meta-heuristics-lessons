@@ -1,5 +1,6 @@
 import {drawTour, format, svg} from "../charts.js";
 import {distance, preview} from "./route.js";
+import {breakdown, describeEdges, weightControl} from "../weights.js";
 
 const order = route => [...route, 0].join(" → ");
 const legs = edges => edges.map(edge => edge.join("–")).join(", ") || "none";
@@ -7,6 +8,8 @@ const legs = edges => edges.map(edge => edge.join("–")).join(", ") || "none";
 export function editor(root, points, start, {kind, check, applied, changed} = {}) {
   root.innerHTML = `
     <svg viewBox="0 0 100 100" role="img" aria-label="Tour; use the stop menus below"></svg>
+    <details class="leg-list"><summary>Edge distances</summary></details>
+    <div class="edge-breakdown" hidden></div>
     <p class="caption"></p>
     <div class="tools">
       <label>Edit <select><option value="swap">Swap</option><option value="reverse">Reverse</option></select></label>
@@ -18,6 +21,7 @@ export function editor(root, points, start, {kind, check, applied, changed} = {}
   const [edit, first, second] = root.querySelectorAll("select");
   const [attempt, apply, cancel, undo] = root.querySelectorAll("button");
   const note = root.querySelector("[role=status]");
+  const weights = weightControl(root);
   const stack = [start];
   let candidate;
   if (kind) {
@@ -42,6 +46,10 @@ export function editor(root, points, start, {kind, check, applied, changed} = {}
     drawTour(map, points, candidate?.route ?? route, {
       color: "var(--algo)", previous: candidate && route, ring: pair,
     });
+    weights([{map, points, route, ...candidate}]);
+    describeEdges(root.querySelector(".leg-list"), points, candidate?.route ?? route,
+      candidate?.added, candidate?.removed);
+    breakdown(root.querySelector(".edge-breakdown"), points, candidate);
     points.forEach(([cx, cy], id) => {
       if (!id) return;
       const target = svg("circle", {cx, cy, r: 6, fill: "transparent", "data-stop": id});

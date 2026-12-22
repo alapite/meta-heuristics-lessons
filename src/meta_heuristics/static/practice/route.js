@@ -1,19 +1,27 @@
 export const normalize = delta => Math.abs(delta) <= 1e-9 ? 0 : delta;
 
-function edges(route) {
+export function edges(route) {
   return route.map((a, i) => {
     const b = route.at(i - 1);
     return a < b ? [a, b] : [b, a];
   });
 }
 
-function length(points, legs) {
+export function length(points, legs) {
   return legs.reduce((sum, [a, b]) => sum + Math.hypot(
     points[a][0] - points[b][0], points[a][1] - points[b][1],
   ), 0);
 }
 
 export const distance = (points, route) => length(points, edges(route));
+
+export function changedEdges(previous, route) {
+  if (!previous) return {added: [], removed: []};
+  const before = edges(previous), after = edges(route);
+  const difference = (left, right) => left.filter(([x, y]) =>
+    !right.some(([u, v]) => x === u && y === v));
+  return {added: difference(after, before), removed: difference(before, after)};
+}
 
 export function preview(points, input, kind, a, b) {
   const n = points.length;
@@ -25,10 +33,7 @@ export function preview(points, input, kind, a, b) {
   const route = input.slice();
   if (kind === "swap") [route[i], route[j]] = [route[j], route[i]];
   else route.splice(i, j - i + 1, ...input.slice(i, j + 1).reverse());
-  const before = edges(input), after = edges(route);
-  const difference = (left, right) => left.filter(([x, y]) =>
-    !right.some(([u, v]) => x === u && y === v));
-  const added = difference(after, before), removed = difference(before, after);
+  const {added, removed} = changedEdges(input, route);
   const delta = normalize(length(points, added) - length(points, removed));
-  return {route, distance: length(points, after), delta, added, removed};
+  return {route, distance: distance(points, route), delta, added, removed};
 }

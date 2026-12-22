@@ -150,6 +150,25 @@ summary { font: .81rem/1.5 var(--mono); cursor: pointer; padding-block: .65rem; 
 .check { display: flex; align-items: center; }
 #route { display: block; width: min(100%, 420px); margin: .5rem auto; background-color: var(--panel); background-image: linear-gradient(#8e785726 1px, transparent 1px), linear-gradient(90deg, #8e785726 1px, transparent 1px); background-size: 10% 10%; }
 .tour-line { fill: none; stroke-width: .9; stroke-linejoin: round; }
+.weight-control { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem; margin-bottom: .6rem; font: .77rem/1.4 var(--mono); }
+.weight-control select { min-height: 44px; max-width: 100%; background: var(--paper); border: 1px solid var(--line); padding: .35rem; color: var(--ink); }
+.weights { pointer-events: none; font-family: var(--mono); fill: var(--ink); }
+.weights line { stroke: var(--ink); stroke-width: .38; }
+.weight rect { fill: var(--paper); stroke: var(--line); stroke-width: .25; }
+.weight.added rect { fill: color-mix(in srgb, var(--algo) 75%, black); stroke: var(--paper); }
+.leg-list { margin-block: .35rem; font: .8rem/1.6 var(--mono); }
+.leg-list summary { cursor: pointer; }
+.route-panel .weight-control { margin-block: .5rem; }
+.weight.added text { fill: white; font-weight: bold; }
+.weight.removed rect { stroke: var(--accent); stroke-width: .4; stroke-dasharray: 1 .45; }
+.weight.removed text { fill: var(--accent); }
+.edge-breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem 1rem; padding: .75rem 0; margin: .5rem 0; border-block: 1px solid var(--line); font: .8rem/1.7 var(--mono); }
+.edge-breakdown > div > div { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.edge-breakdown strong { display: block; }
+.edge-breakdown strong:last-child { border-top: 1px solid var(--line); }
+.edge-breakdown > :is(p, small) { grid-column: 1 / -1; }
+.edge-breakdown p { font-weight: bold; }
+.edge-breakdown small { color: var(--muted); font-size: .75rem; }
 .stop, .depot { fill: var(--paper); stroke: var(--ink); stroke-width: .6; }
 .depot { fill: var(--accent); stroke: var(--paper); }
 .stop-label { fill: var(--ink); font: bold 4.2px var(--mono); paint-order: stroke; stroke: var(--panel); stroke-width: 1.2; }

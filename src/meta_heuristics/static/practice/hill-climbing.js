@@ -94,7 +94,7 @@ export function discovery(root, {problem, trace}, initial, {fixed, report, compl
       report(id, outcome, attempts, used);
       response.textContent = text;
       task.inert = true;
-      task.querySelectorAll("button, select, .tools").forEach(control => { control.hidden = true; });
+      task.querySelectorAll("button, select, .tools, .weight-control, .leg-list").forEach(control => { control.hidden = true; });
       task.querySelectorAll("[role=status]").forEach(note => { note.hidden = true; });
       actions.replaceChildren();
       if (id === "best") {
