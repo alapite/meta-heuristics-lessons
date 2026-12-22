@@ -70,7 +70,7 @@ function present({variants, variable, problem, target}, prediction, harbor) {
   root.append(heading);
   const fixed = ["budget", ...choices[settings.algorithm]].filter(k => k !== variable && k !== "restarts");
   paragraph(root, fixed.map(k => `${k}: ${settings[k]}`).join(" · "));
-  paragraph(root, `Prediction: ${prediction}`);
+  if (prediction) paragraph(root, `Prediction: ${prediction}`);
   const hitsFirst = harbor && known;
   paragraph(root, (hitsFirst ? "Exact hits" : "Median best distance") + " by " + label(variable) + ": "
     + rows.map(r => `${r[0]}: ${r[hitsFirst ? 4 : 1]}`).join(" · "));
@@ -158,7 +158,7 @@ export function setupExperiments(custom) {
       const values = f.valuesList.value.split(",").map(s => s.trim() ? Number(s) : NaN);
       if (!values.every(Number.isFinite)) throw Error("Enter numbers separated by commas.");
       status.textContent = "Running paired trials…";
-      const prediction = f.prediction.value;
+      const prediction = f.prediction.value.trim();
       const batch = {base, variable: f.variable.value, values, runs: +f.runs.value,
         target: f.target.value ? +f.target.value : null};
       const result = await postJSON("/api/experiments", batch);

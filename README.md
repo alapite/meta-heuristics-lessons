@@ -73,8 +73,8 @@ If storage fails, export before leaving. The server processes maps without
 saving them.
 
 In [Controlled experiments](http://127.0.0.1:8000/comparison#experiments),
-predict whether slower cooling helps, run the Ridge sweep and repeat on
-Harbor. Watch one paired seed across settings before comparing medians and
+run the Ridge sweep and repeat on Harbor. If you like, enter a prediction
+before running to see it alongside the results. Watch one paired seed across settings before comparing medians and
 exact hits for the whole batch. Change **Watch paired seed** to replay
 another trial. Select a seed to compare curves;
 expand the table for sampled coordinates and costs. The builder offers
